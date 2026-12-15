@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.__STAY_TOKEN__='demo';</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0e4f4a" />
+<meta name="robots" content="noindex" />
+<title>Stay longer · Desert Key</title>
+<!-- The "stay longer" page: late check-out 1 PM / 10 PM or extra nights.
+     Served by app/u/[token]/stay/route.ts with window.__STAY_TOKEN__ injected.
+     Data + payments: /api/checkin/stay (every price is the server's). -->
+<style>
+  :root {
+    --teal: #0e4f4a;
+    --teal-2: #13615b;
+    --mint: #cdeee1;
+    --mint-2: #e9f7f1;
+    --bg: #f4f5f5;
+    --surface: #ffffff;
+    --text: #2b2f33;
+    --soft: #6b7378;
+    --border: #d7dbde;
+    --danger: #b42318;
+    --radius: 14px;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  /* Phones (owner 2026-11-13): no double-tap zoom while tapping days / options, and the
+     page never slides sideways. Pinch zoom still works. Photo strips still swipe. */
+  html, body { touch-action: manipulation; overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
+  body {
+    font-family: var(--font); background: var(--bg); color: var(--text);
+    line-height: 1.45; -webkit-font-smoothing: antialiased;
+    padding: 20px 16px calc(120px + env(safe-area-inset-bottom));
+  }
+  [dir="rtl"] body { font-family: 'Segoe UI', Tahoma, -apple-system, sans-serif; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  [hidden] { display: none !important; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--teal); font-weight: 700; font-size: 15px; }
+  .brand img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 3px 10px rgba(45,90,61,.25); }
+  .xfer { display: block; overflow: hidden; margin: 24px 0 8px; color: #fff; border-radius: 16px; padding: 18px 18px 14px; background: linear-gradient(160deg, #0e4f4a 0%, #157a6f 100%); box-shadow: 0 6px 22px rgba(14,79,74,.22); }
+  .xfer .xph { display: block; width: calc(100% + 36px); height: auto; aspect-ratio: 840/350; object-fit: cover; margin: -18px -18px 14px; background: #0b2f2c; }
+  .xfer .xk { display: block; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #9fe3d4; }
+  .xfer .xt { display: block; font-size: 19px; font-weight: 800; margin-top: 4px; line-height: 1.2; }
+  .xfer .xs { display: block; font-size: 13.5px; color: #d6efe9; margin-top: 5px; line-height: 1.45; }
+  .xfer .xb { display: block; text-align: center; text-decoration: none; margin-top: 14px; background: #f4b740; color: #2b1d00; font-weight: 800; font-size: 15px; border-radius: 11px; padding: 12px; }
+  .xfer .xn { display: block; font-size: 12.5px; color: #cdeee1; margin-top: 10px; text-align: center; }
+  .xfer .xn b { color: #fff; font-weight: 700; }
+  .lang { border: 1px solid var(--border); background: var(--surface); color: var(--teal); border-radius: 999px;
+          padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+  h1 { color: var(--teal); font-size: 26px; font-weight: 800; letter-spacing: -.4px; line-height: 1.2; }
+
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--soft); font-weight: 700; margin: 28px 2px 10px; }
+  [dir="rtl"] h2 { letter-spacing: 0; }
+
+
+  .nquote { margin-top: 12px; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .nquote .until { font-size: 14px; color: var(--soft); }
+  .nquote .until b { color: var(--text); }
+  .nquote .amt { text-align: end; }
+  .nquote .amt b { color: var(--teal); font-size: 20px; font-weight: 800; display: block; white-space: nowrap; }
+  .nquote .amt span { color: var(--soft); font-size: 12.5px; white-space: nowrap; }
+  .loadline { display: flex; align-items: center; gap: 10px; color: var(--soft); font-size: 14px; margin-top: 16px; }
+  .loadline .spin { width: 18px; height: 18px; border-width: 2px; margin: 0; }
+
+
+  .bar { position: fixed; inset: auto 0 0 0; background: rgba(255,255,255,.96); backdrop-filter: blur(8px);
+         border-top: 1px solid var(--border); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .bar .in { max-width: 520px; margin: 0 auto; display: flex; gap: 12px; align-items: center; }
+  .btn { border: 0; border-radius: 12px; background: var(--teal); color: #fff; font: inherit; font-weight: 700; font-size: 16px;
+         padding: 14px 20px; cursor: pointer; min-height: 50px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.wide { width: 100%; }
+  a.btn.site { display: block; box-sizing: border-box; text-decoration: none; margin-top: 18px; line-height: 22px; }
+  a.btn.site[hidden] { display: none; }
+  /* "Change my choice" under a confirmation (owner 2026-11-15) */
+  .btn.ghost { background: none; color: var(--teal); border: 1.5px solid var(--border); margin-top: 18px; }
+  .btn.ghost[hidden] { display: none; }
+  .creditnote { margin: 0 2px 10px; background: var(--mint); color: var(--teal); font-size: 13.5px; font-weight: 600; padding: 8px 12px; border-radius: 10px; }
+  .creditnote[hidden] { display: none; }
+
+  .card { background: var(--surface); border-radius: 18px; padding: 26px 22px; box-shadow: 0 6px 30px rgba(20,35,70,.07); text-align: center; }
+  .card .big { font-size: 40px; }
+  /* The buyer's box: what they bought + "Add more nights" (owner 2026-11-30). */
+  .bbox { margin-top: 18px; border: 1.5px solid var(--border); border-radius: 14px; text-align: start; overflow: hidden; }
+  .bbox[hidden] { display: none; }
+  .bbox .r { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 12px 14px; font-size: 15px; }
+  .bbox .r + .r { border-top: 1px solid var(--border); }
+  .bbox .r span { color: var(--soft); flex: none; }
+  .bbox .r b { color: var(--text); font-weight: 700; text-align: end; }
+  .bbox .r.hl { background: var(--mint-2); }
+  .bbox .r.hl b { color: var(--teal); }
+  .card p.bhint { margin-top: 10px; font-size: 13.5px; }
+  .card p.bhint[hidden] { display: none; }
+  .card h1 { margin-top: 8px; }
+  .card p { margin-top: 8px; color: var(--soft); }
+
+  .spin { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--teal);
+          animation: sp .7s linear infinite; margin: 90px auto; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+  /* Pay sheet */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(15,25,30,.45); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { background: var(--surface); width: 100%; max-width: 520px; border-radius: 22px 22px 0 0; max-height: 92vh; overflow-y: auto;
+           padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--border); margin: 0 auto 14px; }
+  .sheet h3 { font-size: 19px; color: var(--teal); }
+  .sheet .line { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eef0f1; font-size: 15px; }
+  .sheet .line.tot { border: 0; font-weight: 800; font-size: 18px; }
+  .sheet .sub { font-size: 13px; color: var(--soft); margin-top: 6px; }
+  #express { margin-top: 16px; min-height: 0; }
+  .or { text-align: center; color: var(--soft); font-size: 13px; margin: 14px 0 4px; }
+  #payEl { margin-top: 12px; }
+  .err { color: var(--danger); font-size: 14px; margin-top: 12px; }
+  .close { background: none; border: 0; color: var(--soft); font: inherit; font-size: 14px; margin-top: 12px; width: 100%; padding: 10px; cursor: pointer; }
+
+  /* Keep-your-flat countdown (multi-unit): book by 1 PM the day before check-out (owner 2026-11-22) */
+  .ownclock { margin: 0 0 10px; background: #fff4e2; color: #7a4300; border: 1px solid #f3d6a6; border-radius: 12px; padding: 9px 12px; font-size: 14px; line-height: 1.35; }
+  .ownclock .oc-l { display: flex; gap: 8px; align-items: center; }
+  .ownclock svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .ownclock b { font-variant-numeric: tabular-nums; color: #a35400; white-space: nowrap; }
+  .ownclock .oc-s { font-size: 12.5px; opacity: .85; margin: 2px 0 0 26px; }
+  .barclock { max-width: 520px; margin: 0 auto 8px; text-align: center; font-size: 13px; font-weight: 600; color: #a35400; font-variant-numeric: tabular-nums; }
+  /* ---- Lean layout (owner 2026-10-14: less text, a real calendar) ---- */
+  h1 { font-size: 24px; }
+  .now { margin-top: 6px; color: var(--soft); font-size: 15px; }
+  .now b { color: var(--text); font-weight: 600; }
+  h2 { margin-top: 26px; }
+  .hint { margin: -4px 2px 10px; color: var(--soft); font-size: 13.5px; }
+  /* Other flat (owner 2026-10-19: "too crowded"): ONE card — one photo, one
+     line, one tag, and the calendar inside the same card. */
+  .extbox.mv { background: var(--surface); border-radius: var(--radius); box-shadow: 0 2px 12px rgba(20,35,70,.06); overflow: hidden; }
+  .extbox.mv .cal { box-shadow: none; border-radius: 0; padding-top: 4px; }
+  .extbox.mv .hint { margin: 0; padding: 2px 14px 6px; }
+  .mvhero { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; background: #e6eaeb; }
+  /* Swipe the photos right on the card (owner 2026-11-06); tap one = full screen. */
+  .mvtrack { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .mvtrack::-webkit-scrollbar { display: none; }
+  .mvslide { flex: 0 0 100%; height: 100%; padding: 0; border: 0; cursor: zoom-in; scroll-snap-align: start; background: #e6eaeb center / cover no-repeat; }
+  .mvslide img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s; }
+  .mvslide img.on { opacity: 1; }
+  .mvwhy { padding-bottom: 12px; }
+  #moveFree { padding-top: 0; }
+  .mvfree { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; background: var(--mint-2); color: var(--teal); border-radius: 12px; padding: 11px 12px; font-size: 14px; line-height: 1.4; }
+  .mvfree svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; margin-top: 1px; }
+  .mvhero .cnt { pointer-events: none; position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; font-weight: 600;
+                 padding: 4px 9px; border-radius: 999px; }
+  [dir="rtl"] .mvhero .cnt { right: auto; left: 10px; }
+  .mvbody { padding: 12px 14px 8px; font-size: 15px; line-height: 1.45; color: var(--text); }
+  .mvbody b { color: var(--teal); }
+  .mvtag { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+           background: #eef0f1; color: var(--soft); }
+  .mvtag.free { background: var(--mint-2); color: var(--teal); }
+  .viewer { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; flex-direction: column; }
+  .viewer[hidden] { display: none; }
+  .viewer .vtop { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; color: #fff; font-size: 14px; }
+  .viewer .vtop button { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 999px; width: 38px; height: 38px; font-size: 20px; line-height: 1; cursor: pointer; }
+  .viewer .vstrip { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .viewer .vstrip::-webkit-scrollbar { display: none; }
+  .viewer .vstrip img { flex: none; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: center; background: center / contain no-repeat; }
+  .list { background: var(--surface); border-radius: var(--radius); box-shadow: 0 2px 12px rgba(20,35,70,.06); overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; border-top: 1px solid #eef0f1;
+         padding: 16px; font: inherit; color: inherit; text-align: start; cursor: pointer; }
+  .row:first-child { border-top: 0; }
+  .row.sel { background: var(--mint-2); box-shadow: inset 3px 0 0 var(--teal); }
+  [dir="rtl"] .row.sel { box-shadow: inset -3px 0 0 var(--teal); }
+  .row .rt { flex: 1; min-width: 0; }
+  .row .rt b { display: block; font-size: 17px; }
+  .row .rt small { color: var(--soft); font-size: 13px; }
+  .row .pr { font-weight: 800; color: var(--teal); font-size: 16px; white-space: nowrap; }
+  .row .tick { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); }
+  .row.sel .tick { border-color: var(--teal); background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat; }
+  .cal { background: var(--surface); border-radius: var(--radius); box-shadow: 0 2px 12px rgba(20,35,70,.06); padding: 12px;
+         display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  /* Last night shown, when tapping it opens more: a small arrow in the corner. */
+  .day.more { position: relative; }
+  /* Longer-stay nudge preview (2026-11-13) */
+  .day.disc { box-shadow: inset 0 0 0 1.5px #1f8a5b; }
+  .day small.dpct { color: #1f8a5b; font-weight: 800; text-transform: none; }
+  .day.sel small.dpct { color: #b8f0d2; }
+  .dlegend { grid-column: 1 / -1; font-size: 12px; color: var(--soft); margin-top: 4px; }
+  .dlegend b { color: #1f8a5b; }
+  .nudge { margin-top: 10px; }
+  .nudgebtn { width: 100%; text-align: start; border: 1px solid #bfe3cf; background: #eef9f2; color: #14513a; border-radius: 12px;
+              padding: 10px 12px; font: inherit; font-size: 13.5px; line-height: 1.4; cursor: pointer; }
+  .nudgebtn b { color: #0e3f2c; }
+  .day.more::after { content: '›'; position: absolute; top: 3px; inset-inline-end: 6px; font-size: 14px; line-height: 1; font-weight: 800; color: var(--teal); }
+  [dir="rtl"] .day.more::after { content: '‹'; }
+  .day.sel.more::after { color: #fff; }
+  .day { border: 0; background: #f2f4f4; border-radius: 10px; padding: 8px 0 7px; font: inherit; color: var(--text); cursor: pointer; text-align: center; }
+  .day small { display: block; font-size: 11px; color: var(--soft); text-transform: uppercase; letter-spacing: .3px; }
+  .day b { display: block; font-size: 17px; line-height: 1.2; }
+  .day i { display: block; font-style: normal; font-size: 10px; color: var(--soft); height: 12px; }
+  .day.in { background: var(--mint); }
+  .day.sel { background: var(--teal); color: #fff; }
+  .day.sel small, .day.sel i { color: var(--mint); }
+  .day.out { background: none; color: var(--soft); cursor: default; }
+  .day.out b { font-weight: 500; }
+  .day.out.in { background: var(--mint); color: var(--teal); }
+  .nquote { margin-top: 12px; min-height: 24px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 15px; }
+  .nquote .until { color: var(--soft); }
+  .nquote .until b { color: var(--text); }
+  .nquote .amt { color: var(--teal); font-weight: 800; font-size: 18px; white-space: nowrap; }
+  .nquote .amt s { display: block; text-align: end; color: #9aa3a8; font-size: 13px; font-weight: 500; }
+  .otatag { display: inline-block; margin-inline-start: 8px; background: var(--mint); color: var(--teal); font-size: 11.5px; font-weight: 800; letter-spacing: .02em; text-transform: none; padding: 2px 9px; border-radius: 999px; vertical-align: 1px; }
+  .bar .in .btn { width: 100%; }
+  .row .pr.free { color: var(--teal-2); font-weight: 700; }
+  .row.muted { cursor: default; color: var(--soft); font-size: 14px; padding: 13px 16px; }
+  /* No flat free for extra nights → ask on WhatsApp (2026-11-14). */
+  .row .pr.wa { color: var(--teal); font-weight: 700; font-size: 15px; white-space: nowrap; }
+  a.row { text-decoration: none; color: inherit; }
+  /* 2026-10-17: price under each day, taken days, dimmed times when nights are picked, Apple Pay button */
+  .day i.pr { font-size: 10.5px; font-weight: 600; color: var(--teal); }
+  .day.sel i.pr { color: #fff; }
+  .morelist { margin-top: 4px; }
+  .morelist .row { text-align: start; font: inherit; color: var(--text); cursor: pointer; padding: 14px 16px; }
+  .morelist .row .rt b { font-size: 16px; color: var(--teal); }
+  .morelist .row .rt small { display: block; margin-top: 2px; font-size: 13.5px; }
+  .morelist .row .chev { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--teal); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  [dir="rtl"] .morelist .row .chev { transform: scaleX(-1); }
+  .morelist.back { background: none; box-shadow: none; }
+  .morelist.back .row { padding: 6px 2px; gap: 6px; }
+  .morelist.back .row .rt b { font-size: 14.5px; font-weight: 600; }
+  .morelist.back .row .chev { transform: scaleX(-1); width: 16px; height: 16px; }
+  [dir="rtl"] .morelist.back .row .chev { transform: none; }
+  .day.taken { background: none; color: #b4babd; cursor: default; }
+  .day.taken b { text-decoration: line-through; font-weight: 500; }
+  .day.taken small, .day.taken i { color: #b4babd; }
+  .list.dim { opacity: .55; }
+  .nquote .amt small { display: block; color: var(--soft); font-size: 12px; font-weight: 500; text-align: end; }
+  .btn.ap { background: #000; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn.ap svg { width: 46px; height: 20px; flex: none; }
+  .nquote .via { color: var(--soft); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .btn.wa { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn.wa svg { width: 20px; height: 20px; flex: none; }
+  .waprev { margin-top: 14px; background: #e7f6ec; border-radius: 12px; padding: 12px 14px; color: var(--text); font-size: 14px; text-align: start; }
+  .tag { display: inline-block; margin-inline-start: 6px; background: var(--mint); color: var(--teal); font-size: 11px; font-weight: 700;
+         border-radius: 999px; padding: 1px 8px; vertical-align: 2px; }
+  /* Weekly / monthly discount tag on the picked-nights line; "Show more dates" (2026-11-13). */
+  .tag.disc { display: table; margin: 5px 0 0; font-size: 11.5px; padding: 2px 9px; }
+
+  /* PREVIEW: Zeekr ride to the airport (owner 2026-12-15). Same rows as the rest of the page. */
+  .ride .row .rph { flex: none; width: 64px; height: 48px; border-radius: 9px; object-fit: cover; background: #111; }
+  .ridebox { border-top: 1px solid #eef0f1; padding: 0 0 16px; }
+  .ridebox .wide { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: #0b0b0c; }
+  .ridebox .rin { padding: 14px 16px 0; }
+  .ridebox .lbl { font-size: 12.5px; font-weight: 700; color: var(--soft); text-transform: uppercase; letter-spacing: .5px; margin: 14px 0 7px; }
+  .ridebox .lbl:first-child { margin-top: 0; }
+  .pills { display: flex; gap: 8px; }
+  .pill { flex: 1; border: 1.5px solid var(--border); background: #fff; border-radius: 12px; padding: 10px 8px; font: inherit; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer; text-align: center; line-height: 1.25; }
+  .pill small { display: block; font-size: 11.5px; font-weight: 500; color: var(--soft); }
+  .pill.sel { border-color: var(--teal); background: var(--mint-2); color: var(--teal); }
+  .ridebox select { width: 100%; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; font: inherit; font-size: 16px; background: #fff; color: var(--text); }
+  .pickline { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; background: var(--mint-2); color: var(--teal); border-radius: 12px; padding: 11px 12px; font-size: 14.5px; line-height: 1.4; }
+  .pickline svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; margin-top: 1px; }
+  .ridebox .fine { font-size: 12.5px; color: var(--soft); margin-top: 10px; line-height: 1.45; }
+  .ridebox .btn { width: 100%; margin-top: 14px; }
+  .ridedone { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; font-size: 14.5px; line-height: 1.45; background: var(--mint-2); color: var(--teal); }
+  .ridedone b { color: var(--teal); }
+  .ridedone .ck { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><img src="logo-mark.png" alt="" /> <span>Desert Key</span></div>
+    <button class="lang" id="langBtn" type="button">العربية</button>
+  </div>
+
+  <div id="loading" class="spin" role="status" aria-label="Loading"></div>
+
+  <!-- Offer -->
+  <main id="offer" hidden>
+    <h1 id="hTitle"></h1>
+    <p class="now" id="stayChip"></p>
+
+    <section id="lateSect" hidden>
+      <h2 id="lateHead"></h2>
+      <div class="list" id="lateList" role="radiogroup"></div>
+    </section>
+
+    <section id="extSect" hidden>
+      <h2 id="extHead"></h2>
+      <div class="ownclock" id="ownClock" hidden></div>
+      <div class="extbox" id="extBox">
+        <div class="mvbody mvwhy" id="moveText" hidden></div>
+        <div class="mvhero" id="movePics" hidden></div>
+        <div class="mvbody" id="moveFree" hidden></div>
+        <p class="hint" id="extHint"></p>
+        <p class="creditnote" id="creditNote" hidden></p>
+        <div class="cal" id="cal" role="radiogroup"></div>
+      </div>
+      <div class="nquote" id="nquote" aria-live="polite"></div>
+      <div class="nudge" id="nudge" hidden></div>
+      <!-- Own flat has only a night or two free → another flat of the same size in the building (owner 2026-11-14). -->
+      <div class="list morelist" id="moreList" hidden><button type="button" class="row" id="moreRow"></button></div>
+    </section>
+
+    <section id="askSect" hidden>
+      <h2 id="askHead"></h2>
+      <div class="list"><a class="row" id="askBtn" href="#" target="_blank" rel="noopener"><span class="rt"><b id="askTitle"></b><small id="askText"></small></span><span class="pr wa" id="askGo"></span></a></div>
+    </section>
+    <!-- PREVIEW: ride to the airport in our own Zeekr 9X (Dubai only). -->
+    <section id="rideSect" hidden>
+      <h2 id="rideHead"></h2>
+      <div class="list ride">
+        <button type="button" class="row" id="rideRow"><img class="rph" src="img/zeekr-thumb.jpg" alt=""><span class="rt"><b id="rideTitle"></b><small id="rideSub"></small></span><span class="pr" id="ridePrice"></span><span class="tick"></span></button>
+        <div class="ridebox" id="rideBox" hidden>
+          <img class="wide" src="img/zeekr-wide.jpg" alt="Black Zeekr 9X">
+          <div class="rin">
+            <div class="lbl" id="rideAirLbl"></div>
+            <div class="pills" id="ridePills"></div>
+            <div class="lbl" id="rideFltLbl"></div>
+            <select id="rideFlt"></select>
+            <div class="pickline" id="ridePick" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="ridePickTx"></span></div>
+            <p class="fine" id="rideFine"></p>
+            <button type="button" class="btn ap" id="ridePay" disabled></button>
+          </div>
+        </div>
+        <div class="ridedone" id="rideDone" hidden><span class="ck">✓</span><span id="rideDoneTx"></span></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Iceland: ride to Keflavík Airport (Your Friend in Reykjavik affiliate —
+       the link comes from the API with its ?trackingCode; never strip it). -->
+  <div class="xfer" id="xfer" hidden>
+    <img class="xph" src="/form/img/airport-car.jpg" width="840" height="350" alt="Private Mercedes van outside Harpa, Reykjavík" loading="lazy">
+    <span class="xk">Leaving Iceland?</span>
+    <span class="xt">Get a ride to the airport</span>
+    <span class="xs">A private car picks you up at your apartment and drives you to Keflavík Airport. One price per car, not per person.</span>
+    <a class="xb" id="xferOut" href="#" target="_blank" rel="noopener sponsored">Book my ride to the airport →</a>
+    <span class="xn" id="xferNote" hidden>When booking, pick <b id="xferAddr"></b> as your pick-up.</span>
+  </div>
+
+  <!-- Nothing to sell / closed / bought / errors -->
+  <main id="msg" hidden>
+    <div class="card">
+      <div class="big" id="msgIcon"></div>
+      <h1 id="msgTitle"></h1>
+      <p id="msgText"></p>
+      <div class="bbox" id="msgBox" hidden></div>
+      <a class="btn wide site" id="msgMore" href="#" hidden></a>
+      <p class="bhint" id="msgMoreHint" hidden></p>
+      <a class="btn wide site" id="msgSite" href="https://www.desertkey.ae/?ref=checkout_notfound" hidden></a>
+      <button type="button" class="btn wide ghost" id="msgBack" hidden></button>
+    </div>
+  </main>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <div class="barclock" id="barClock" hidden></div>
+  <div class="in">
+    <button class="btn" id="barBtn" type="button" disabled></button>
+  </div>
+</div>
+
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+    <div class="grab"></div>
+    <h3 id="sTitle"></h3>
+    <div class="line tot"><span id="sWhat"></span><span id="sTot"></span></div>
+    <p class="sub" id="sSub"></p>
+    <div class="loadline" id="sLoad" hidden><span class="spin"></span><span id="sLoadTx"></span></div>
+    <div id="express" hidden></div>
+    <div class="or" id="or" hidden></div>
+    <div id="payEl" hidden></div>
+    <p class="err" id="sErr" hidden></p>
+    <button class="btn wide" id="sPay" type="button" style="margin-top:16px"></button>
+    <button class="close" id="sClose" type="button"></button>
+  </div>
+</div>
+
+  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true">
+    <div class="vtop"><span id="viewerCount"></span><button type="button" id="viewerClose" aria-label="Close">×</button></div>
+    <div class="vstrip" id="viewerStrip"></div>
+  </div>
+<script>
+'use strict';
+const TOKEN = window.__STAY_TOKEN__ || '';
+// Staff replay (check-out form card "See what they saw"): the saved copy of the
+// page as the guest got it, read-only — nothing is posted, paid or counted.
+const REVIEW = new URLSearchParams(location.search).get('review') === '1';
+// Longer-stay nudge (owner 2026-11-13): PREVIEW ONLY with ?nudge=1 until the owner says go.
+const NUDGE = false;   // longer-stay nudge OFF (owner 2026-11-13: back to the plain 10% tag)
+const PREVIEW = REVIEW || new URLSearchParams(location.search).get('preview') === '1';
+const $ = (s) => document.querySelector(s);
+
+/* ---------- words ---------- */
+const WORDS = {
+  en: {
+    title: (n) => n ? `Stay longer, ${n}?` : 'Stay longer?',
+    chip: (flat, day, time) => `${flat ? esc(flat) + ' · ' : ''}Check-out <b>${esc(day)}, ${esc(time)}</b>`,
+    lateHead: 'When do you leave?',
+    titleFree: (n) => n ? `Your check-out, ${n}` : 'Your check-out',
+    leaveAt: (t) => `Leave at ${t}`,
+    free: 'Free', standard: 'Standard check-out', agreed: 'Already agreed', confirmedTag: 'Confirmed',
+    noLate: 'Later check-out is not available on this day',
+    pickTime: 'Choose a time',
+    confirmAt: (t) => `Confirm check-out at ${t}`,
+    doneFree: (t) => `All set! Your check-out is ${t}.`,
+    doneFreeText: 'If your apartment came with keys or access cards, please leave them where you found them. Thank you for staying with us, and safe travels!',
+    late13: 'Late check-out', late22: 'Super late check-out',
+    extHead: 'Stay more nights', off10: '10% off',
+    moveHead: 'Stay in another apartment',
+    moveText: (from, to, day, mv) => { const f = [mv && mv.bedrooms ? `${mv.bedrooms} bedroom${mv.bedrooms > 1 ? 's' : ''}` : '', mv && mv.bathrooms ? `${mv.bathrooms} bathroom${mv.bathrooms > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+      const near = mv && mv.km != null ? (mv.km < 1 ? `, about ${Math.max(1, Math.round(mv.km * 10)) * 100} m away` : `, about ${Math.round(mv.km)} km away`) : '';   // another building nearby (owner 2026-11-14)
+      if (mv && mv.ownNights) return `Your apartment ${esc(from)} is free for ${mv.ownNights} more night${mv.ownNights > 1 ? 's' : ''} only. You can stay up to ${mv.nights} nights in <b>${esc(to)}</b> instead${mv.sameType ? ', same type' : ''}${f ? `: ${f}` : ''}.`;
+      return `Your apartment ${esc(from)} is booked from ${esc(day)}. You can stay longer in <b>${esc(to)}</b> instead${near}${mv && mv.sameType && !near ? ', same type' : ''}${f ? `: ${f}` : ''}.`; },
+    moreTitle: (n) => `Need more than ${n} night${n > 1 ? 's' : ''}?`,
+    moreText: (n, flat, mv) => `Stay up to ${n} nights in ${flat} · ${mv.place === 'community' ? 'same community' : 'same building'}${mv.bedrooms ? ` · ${mv.bedrooms} bedroom${mv.bedrooms > 1 ? 's' : ''}` : ''}`,
+    moreBack: (flat, n) => `Back to ${flat} · ${n} more night${n > 1 ? 's' : ''}`,
+    moveFree: (from, ready) => ready === '11:00' ? `<b>Ready now, move whenever you like.</b> Free late check-out from ${esc(from)} until 1:00 PM.` : `<b>Free late check-out at 1:00 PM</b> from ${esc(from)}, then move straight in.`,
+    calOut: 'Check-out',
+    lessThan: (pct, p) => `${pct}% less than ${p}`, cheaperThan: (p) => `Cheaper than ${p}`,
+    legendWeek: (p) => `<b>−${p}%</b> = 7 nights or more: every night ${p}% cheaper`, legendMonth: (p) => `<b>−${p}%</b> = 28 nights or more`,
+    nudge: (n, d, more, pct, kind) => `<b>Stay ${n} nights</b> (until ${esc(d)}) ${more > 0 ? `for <b>${esc(money(more))} more</b>` : `and pay <b>${esc(money(-more))} less</b>`}: ${kind === 'monthly' ? 'the monthly price, ' : ''}${pct}% off every night ›`,
+    discTag: (pct, kind) => kind === 'monthly' ? `${pct}% monthly discount` : kind === 'weekly' ? `${pct}% weekly discount` : `${pct}% discount`,
+    moveTag: (ready, freeOut) => ready === '15:00' ? 'Ready from 3:00 PM' : freeOut && ready === '11:00' ? 'Ready now · free move until 1:00 PM' : freeOut ? 'Free move at 1:00 PM' : ready === '13:00' ? 'Ready from 1:00 PM' : 'Move at 11:00 AM',
+    doneMoveText: (from, to, day, ready, freeOut) => `On ${day}, ${to} is ready for you ${ready === '11:00' ? 'right away, move whenever you like' : ready === '13:00' ? 'from 1:00 PM' : 'from 3:00 PM'}. Please leave ${from} by ${freeOut ? '1:00 PM' : '11:00 AM'}. We will send you the details.`,
+    extHint: 'Tap your new check-out day · total in AED',
+    nightsLine: (n, d) => `${n === 1 ? '1 night' : n + ' nights'} · check-out <b>${esc(d)}, 11:00 AM</b>`,
+    taken: 'Booked', inclTax: 'incl. taxes',
+    reqHint: 'Tap your new check-out day · approx. total in AED',
+    approxAirbnb: 'Approximate · you pay in Airbnb',
+    viaAirbnb: 'Through Airbnb',
+    reqBtn: (what) => `Request ${what} on WhatsApp`,
+    reqMsg: (name, flat, what, d) => `Hi Desert Key! I'm ${name || 'a guest'}${flat ? ', staying in ' + flat : ''}. I'd like to extend my stay by ${what}, until ${d}. Please send me the extension through Airbnb and I'll accept it there.`,
+    reqDone: 'Request sent!',
+    askTitle: 'See other apartments', askGo: 'desertkey.ae ›',
+    askText: (d) => `Your apartment is booked. See what is free from ${d}.`,
+    reqDoneText: 'We will send you the extra nights through Airbnb. Accept the change in the Airbnb app to confirm. Nothing to pay here.',
+    demoWa: 'Demo · this WhatsApp message opens for the guest:',
+    payWhat: (a, what) => `Pay ${a} · ${what}`,
+    night: (n) => n === 1 ? '1 night' : `${n} nights`,
+    priceLoading: 'Getting the price…',
+    payLoading: 'Loading secure payment…',
+    priceErr: 'Could not get the price. Please pick again.',
+    pickOne: 'Choose an option',
+    pay: (a) => `Pay ${a}`,
+    paying: 'Paying…',
+    sheetTitle: 'Confirm and pay',
+    total: 'Total',
+    subLate: 'Charged once. Nothing else to pay.',
+    subExt: 'Booked the moment you pay. If the apartment gets taken, you get your money back automatically.',
+    or: 'or pay with card',
+    close: 'Not now',
+    err: 'Payment did not go through. Please try again.',
+    gone: 'Sorry, this option was just taken. Please pick another one.',
+    refunded: 'Sorry, the apartment was booked by someone else a moment ago. Your payment has been refunded.',
+    // results
+    doneLate: (t) => `You're all set! Check-out is now ${t}.`,
+    doneLateText: 'No need to tell us anything else. Enjoy the extra time.',
+    doneExt: (day) => `You're staying until ${day}!`,
+    doneExtText: 'Your extra nights are booked in the same apartment. Check-out on your new last day is 11:00 AM.',
+    doneExtWait: 'Payment received. We are booking your extra nights now. You will see a message from us shortly.',
+    nothing: 'Your apartment is booked right after your stay',
+    nothingText: 'So we cannot offer a later check-out or extra nights this time. Message us on WhatsApp if you need help with luggage or a taxi.',
+    closed: 'This offer has ended',
+    closedText: 'It was available until 1:00 PM on your check-out day. Message us on WhatsApp if you need anything.',
+    early: 'Too early for this link',
+    earlyText: 'It opens on your check-in day. Please come back then.',
+    notFound: 'Link not found',
+    notFoundText: 'Please open the link from your latest message from us.',
+    siteBtn: 'Go to desertkey.ae',
+    loadErr: 'Something went wrong',
+    loadErrText: 'Please refresh the page in a moment.',
+    already: (t) => `You already have check-out at ${t}.`,
+    changeBtn: 'Change my choice',
+    bText: (n) => `Your extra ${n === 1 ? 'night is' : 'nights are'} booked. Same apartment, same door code. Nothing else to do.`,
+    bTextMoved: (n, flat) => `Your extra ${n === 1 ? 'night is' : 'nights are'} booked in ${flat}.`,
+    bFlat: 'Apartment', bNights: 'Extra nights', bPaid: 'Paid', bOut: 'New check-out',
+    bFrom: (d) => `from ${d}`,
+    bMore: 'Add more nights',
+    bFromPrice: (p) => `One more night from ${p}`,
+    bLate: 'Late check-out', bOutNow: 'Check-out',
+    upSub: 'Super late check-out · you pay only the difference',
+    subUp: 'You pay only the difference. Nothing else to pay.',
+    creditNote: (a) => `You paid ${a} for late check-out. Stay more nights instead and it is taken off these prices.`,
+    extended: (day) => `Your stay is already extended until ${day}.`,
+  },
+  ar: {
+    title: (n) => n ? `هل تود البقاء أطول يا ${n}؟` : 'هل تود البقاء أطول؟',
+    chip: (flat, day, time) => `${flat ? esc(flat) + ' · ' : ''}المغادرة <b>${esc(day)}، ${esc(time)}</b>`,
+    lateHead: 'متى ستغادر؟',
+    titleFree: (n) => n ? `موعد مغادرتك يا ${n}` : 'موعد مغادرتك',
+    leaveAt: (t) => `المغادرة ${t}`,
+    free: 'مجاناً', standard: 'موعد المغادرة العادي', agreed: 'تم الاتفاق عليه', confirmedTag: 'مؤكد',
+    noLate: 'المغادرة المتأخرة غير متاحة في هذا اليوم',
+    pickTime: 'اختر الوقت',
+    confirmAt: (t) => `تأكيد المغادرة ${t}`,
+    doneFree: (t) => `تم! موعد مغادرتك ${t}.`,
+    doneFreeText: 'إذا كانت شقتك تحتوي على مفاتيح أو بطاقات دخول، يرجى تركها في مكانها. شكراً لإقامتكم معنا، ونتمنى لكم رحلة آمنة!',
+    late13: 'مغادرة متأخرة', late22: 'مغادرة متأخرة جداً',
+    extHead: 'ابقَ ليالٍ إضافية', off10: 'خصم 10%',
+    moveHead: 'ابقَ في شقة أخرى',
+    moveText: (from, to, day, mv) => { const f = [mv && mv.bedrooms ? `${mv.bedrooms} غرف نوم` : '', mv && mv.bathrooms ? `${mv.bathrooms} حمامات` : ''].filter(Boolean).join(' · ');
+      const near = mv && mv.km != null ? (mv.km < 1 ? `، على بُعد حوالي ${Math.max(1, Math.round(mv.km * 10)) * 100} متر` : `، على بُعد حوالي ${Math.round(mv.km)} كم`) : '';
+      if (mv && mv.ownNights) return `شقتك ${esc(from)} متاحة لـ ${mv.ownNights > 1 ? `${mv.ownNights} ليالٍ إضافية` : 'ليلة إضافية واحدة'} فقط. يمكنك البقاء حتى ${mv.nights} ليالٍ في <b>${esc(to)}</b> بدلاً منها${mv.sameType ? '، من نفس النوع' : ''}${f ? `: ${f}` : ''}.`;
+      return `شقتك ${esc(from)} محجوزة من ${esc(day)}. يمكنك البقاء لفترة أطول في <b>${esc(to)}</b> بدلاً منها${near}${mv && mv.sameType && !near ? '، من نفس النوع' : ''}${f ? `: ${f}` : ''}.`; },
+    moreTitle: (n) => n > 1 ? `تحتاج أكثر من ${n} ليالٍ؟` : 'تحتاج أكثر من ليلة واحدة؟',
+    moreText: (n, flat, mv) => `ابقَ حتى ${n} ليالٍ في ${flat} · ${mv.place === 'community' ? 'نفس المجمع' : 'نفس المبنى'}${mv.bedrooms ? ` · ${mv.bedrooms} غرف نوم` : ''}`,
+    moreBack: (flat, n) => n > 1 ? `العودة إلى ${flat} · ${n} ليالٍ إضافية` : `العودة إلى ${flat} · ليلة إضافية واحدة`,
+    moveFree: (from, ready) => ready === '11:00' ? `<b>جاهزة الآن، انتقل في أي وقت يناسبك.</b> تسجيل خروج متأخر مجاني من ${esc(from)} حتى 1:00 ظهراً.` : `<b>تسجيل خروج متأخر مجاني الساعة 1:00 ظهراً</b> من ${esc(from)}، ثم انتقل مباشرة.`,
+    calOut: 'المغادرة',
+    lessThan: (pct, p) => `أقل بـ ${pct}% من ${p}`, cheaperThan: (p) => `أرخص من ${p}`,
+    legendWeek: (p) => `<b>−${p}%</b> = 7 ليالٍ أو أكثر: كل ليلة أرخص بـ ${p}%`, legendMonth: (p) => `<b>−${p}%</b> = 28 ليلة أو أكثر`,
+    nudge: (n, d, more, pct, kind) => `<b>ابقَ ${n} ليلة</b> (حتى ${esc(d)}) ${more > 0 ? `مقابل <b>${esc(money(more))} إضافية</b>` : `وادفع <b>${esc(money(-more))} أقل</b>`}: ${kind === 'monthly' ? 'السعر الشهري، ' : ''}خصم ${pct}% على كل ليلة ‹`,
+    discTag: (pct, kind) => kind === 'monthly' ? `خصم شهري ${pct}%` : kind === 'weekly' ? `خصم أسبوعي ${pct}%` : `خصم ${pct}%`,
+    moveTag: (ready, freeOut) => ready === '15:00' ? 'جاهزة من الساعة 3:00 مساءً' : freeOut && ready === '11:00' ? 'جاهزة الآن · انتقال مجاني حتى 1:00 ظهراً' : freeOut ? 'انتقال مجاني الساعة 1:00 ظهراً' : ready === '13:00' ? 'جاهزة من الساعة 1:00 ظهراً' : 'الانتقال الساعة 11:00 صباحاً',
+    doneMoveText: (from, to, day, ready, freeOut) => `يوم ${day}، ${to} جاهزة لك ${ready === '11:00' ? 'فوراً، انتقل في أي وقت يناسبك' : ready === '13:00' ? 'من الساعة 1:00 ظهراً' : 'من الساعة 3:00 مساءً'}. يرجى مغادرة ${from} قبل ${freeOut ? '1:00 ظهراً' : '11:00 صباحاً'}. سنرسل لك التفاصيل.`,
+    extHint: 'اختر يوم المغادرة الجديد · الإجمالي بالدرهم',
+    nightsLine: (n, d) => `${WORDS.ar.night(n)} · المغادرة <b>${esc(d)}، 11:00 صباحاً</b>`,
+    taken: 'محجوز', inclTax: 'شامل الضرائب',
+    reqHint: 'اختر يوم المغادرة الجديد · الإجمالي التقريبي بالدرهم',
+    approxAirbnb: 'سعر تقريبي · الدفع عبر Airbnb',
+    viaAirbnb: 'عبر Airbnb',
+    reqBtn: (what) => `اطلب ${what} عبر واتساب`,
+    reqMsg: (name, flat, what, d) => `مرحباً Desert Key! أنا ${name || 'ضيف'}${flat ? '، أقيم في ' + flat : ''}. أود تمديد إقامتي ${what} حتى ${d}. يرجى إرسال التمديد عبر Airbnb وسأقبله هناك.`,
+    reqDone: 'تم إرسال الطلب!',
+    askTitle: 'شاهد شققاً أخرى', askGo: 'desertkey.ae ‹',
+    askText: (d) => `شقتك محجوزة. شاهد المتاح من ${d}.`,
+    reqDoneText: 'سنرسل لك الليالي الإضافية عبر Airbnb. اقبل التعديل في تطبيق Airbnb للتأكيد. لا شيء للدفع هنا.',
+    demoWa: 'عرض تجريبي · هذه رسالة واتساب التي تُفتح للضيف:',
+    payWhat: (a, what) => `ادفع ${a} · ${what}`,
+    night: (n) => n === 1 ? 'ليلة واحدة' : n === 2 ? 'ليلتان' : n <= 10 ? `${n} ليالٍ` : `${n} ليلة`,
+    priceLoading: 'جارٍ احتساب السعر…',
+    payLoading: 'جارٍ تحميل الدفع الآمن…',
+    priceErr: 'تعذر الحصول على السعر. يرجى الاختيار مرة أخرى.',
+    pickOne: 'اختر أحد الخيارات',
+    pay: (a) => `ادفع ${a}`,
+    paying: 'جارٍ الدفع…',
+    sheetTitle: 'التأكيد والدفع',
+    total: 'الإجمالي',
+    subLate: 'دفعة واحدة فقط. لا شيء آخر للدفع.',
+    subExt: 'يتم الحجز فور الدفع. إذا لم تعد الشقة متاحة، يُعاد المبلغ تلقائياً.',
+    or: 'أو ادفع بالبطاقة',
+    close: 'ليس الآن',
+    err: 'لم تتم عملية الدفع. يرجى المحاولة مرة أخرى.',
+    gone: 'عذراً، لم يعد هذا الخيار متاحاً. يرجى اختيار خيار آخر.',
+    refunded: 'عذراً، تم حجز الشقة من قبل شخص آخر قبل لحظات. تم استرداد المبلغ.',
+    doneLate: (t) => `تم بنجاح! موعد المغادرة الآن ${t}.`,
+    doneLateText: 'لا حاجة لإبلاغنا بأي شيء آخر. استمتع بالوقت الإضافي.',
+    doneExt: (day) => `ستبقى معنا حتى ${day}!`,
+    doneExtText: 'تم حجز لياليك الإضافية في نفس الشقة. موعد المغادرة في آخر يوم هو 11:00 صباحاً.',
+    doneExtWait: 'تم استلام الدفع. نقوم الآن بحجز لياليك الإضافية، وستصلك رسالة منا قريباً.',
+    nothing: 'شقتك محجوزة مباشرة بعد إقامتك',
+    nothingText: 'لذلك لا يمكننا تقديم مغادرة متأخرة أو ليالٍ إضافية هذه المرة. راسلنا على واتساب إذا احتجت مساعدة في الأمتعة أو سيارة أجرة.',
+    closed: 'انتهى هذا العرض',
+    closedText: 'كان متاحاً حتى الساعة 1:00 ظهراً في يوم المغادرة. راسلنا على واتساب إذا احتجت أي شيء.',
+    early: 'هذا الرابط لم يُفتح بعد',
+    earlyText: 'يُفتح الرابط في يوم تسجيل دخولك. يرجى العودة حينها.',
+    notFound: 'الرابط غير موجود',
+    notFoundText: 'يرجى فتح الرابط من آخر رسالة أرسلناها لك.',
+    siteBtn: 'الذهاب إلى desertkey.ae',
+    loadErr: 'حدث خطأ ما',
+    loadErrText: 'يرجى تحديث الصفحة بعد قليل.',
+    already: (t) => `موعد مغادرتك بالفعل ${t}.`,
+    changeBtn: 'تغيير اختياري',
+    bText: (n) => `${n === 1 ? 'تم حجز ليلتك الإضافية' : 'تم حجز لياليك الإضافية'}. نفس الشقة ونفس رمز الباب. لا شيء آخر مطلوب منك.`,
+    bTextMoved: (n, flat) => `${n === 1 ? 'تم حجز ليلتك الإضافية' : 'تم حجز لياليك الإضافية'} في شقة \u2066${flat}\u2069.`,
+    bFlat: 'الشقة', bNights: 'الليالي الإضافية', bPaid: 'المبلغ المدفوع', bOut: 'موعد المغادرة الجديد',
+    bFrom: (d) => `من ${d}`,
+    bMore: 'أضف ليالي أخرى',
+    bFromPrice: (p) => `ليلة إضافية ابتداءً من ${p}`,
+    bLate: 'المغادرة المتأخرة', bOutNow: 'موعد المغادرة',
+    upSub: 'مغادرة متأخرة جداً · تدفع الفرق فقط',
+    subUp: 'تدفع الفرق فقط. لا شيء آخر للدفع.',
+    creditNote: (a) => `لقد دفعت ${a} للمغادرة المتأخرة. إذا اخترت ليالٍ إضافية بدلاً منها، يُخصم هذا المبلغ من هذه الأسعار.`,
+    extended: (day) => `تم تمديد إقامتك بالفعل حتى ${day}.`,
+  },
+};
+
+let LANG = 'en';
+try { const q = new URLSearchParams(location.search).get('lang'); LANG = q === 'ar' || q === 'en' ? q : (localStorage.getItem('dk-stay-lang') || ''); } catch (_) {}
+if (LANG !== 'ar' && LANG !== 'en') LANG = (navigator.language || '').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+const T = () => WORDS[LANG];
+
+// Countdown to 1 PM the day before check-out: after that we can no longer move the next guest (26h rule).
+// Staff preview only (?preview=1&now=2026-11-24T17:00): the page as at that Dubai time.
+const NOW_SHIFT = (() => { const v = PREVIEW ? new URLSearchParams(location.search).get('now') : null; const t = v ? Date.parse(v + ':00+04:00') : NaN; return Number.isFinite(t) ? t - Date.now() : 0; })();
+const NOW = () => Date.now() + NOW_SHIFT;
+function ownLeft(ms, AR) {
+  const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3), sec = Math.floor(ms % 60e3 / 1e3), pad = (x) => String(x).padStart(2, '0');
+  const u = AR ? [' يوم', ' س', ' د', ' ث'] : ['d', 'h', 'm', 's'];
+  return h >= 24 ? `${Math.floor(h / 24)}${u[0]} ${h % 24}${u[1]} ${pad(m)}${u[2]}` : `${h}${u[1]} ${pad(m)}${u[2]} ${pad(sec)}${u[3]}`;
+}
+let ownReloading = false;
+function renderOwnClock() {
+  const box = $('#ownClock'), bar = $('#barClock'); if (!box) return;
+  const dl = S.ownDeadline, ext = S.data && S.data.extend;
+  const left = dl ? dl - NOW() : 0;
+  // Time is up → ask the server again: the page switches to the other-flat offer by itself.
+  if (dl && left <= 0 && !ownReloading) {
+    ownReloading = true; S.ownDeadline = null;
+    fetch(api(), { cache: 'no-store' }).then((r) => r.json()).then((d) => { S.data = d; S.quotes = {}; S.pick = null; PREFETCHED = 0; for (const k in QUOTE_REQ) delete QUOTE_REQ[k]; for (const [n, q] of Object.entries(d.extend.quotes || {})) S.quotes[n] = q; render(); renderBar(); }).catch(() => location.reload()).finally(() => { ownReloading = false; });
+  }
+  // Only the nights past the free ones need the move: picked within them → no clock.
+  const selN = S.pick && S.pick.kind === 'extend' ? S.pick.nights : null;
+  const needs = !!dl && left > 0;
+  box.hidden = !needs; bar.hidden = !(needs && selN);
+  if (!needs) return;
+  const flat = (S.data.guest && S.data.guest.flat) || '', AR = LANG === 'ar';
+  const loc = AR ? 'ar-AE' : 'en-GB';
+  const d = new Date(dl);
+  const dlDay = d.toLocaleDateString(loc, { weekday: 'short', timeZone: 'Asia/Dubai' });
+  const dlTime = d.toLocaleTimeString(AR ? 'ar-AE' : 'en-US', { hour: 'numeric', ...(d.getUTCMinutes() ? { minute: '2-digit' } : {}), timeZone: 'Asia/Dubai' });
+  // "today" / "tomorrow" when it is one of those (Dubai days), else the weekday.
+  const dKey = (t) => new Date(t + 4 * 3600e3).toISOString().slice(0, 10);
+  const rel = dKey(dl) === dKey(NOW()) ? (AR ? 'اليوم' : 'today') : dKey(dl) === dKey(NOW() + 864e5) ? (AR ? 'غداً' : 'tomorrow') : dlDay;
+  const t = ownLeft(left, AR);
+  box.innerHTML = `<div class="oc-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span>${AR
+      ? `احجز قبل ${esc(rel)} ${esc(dlTime)} لتضمن البقاء في ${esc(flat)} · <b>${esc(t)}</b>`
+      : `Book by ${esc(rel)} ${esc(dlTime)} to be sure you keep ${esc(flat)} · <b>${esc(t)} left</b>`}</span></div>`
+    + `<div class="oc-s">${AR ? 'نحتاج هذا الوقت لترتيب شقة الضيف التالي.' : 'We need this time to arrange the next guest\'s apartment.'}</div>`;
+  if (selN) bar.textContent = AR ? `تضمن ${flat} · ${t}` : `Keeps ${flat} · ${t} left`;
+}
+setInterval(() => { if (S && S.ownDeadline) renderOwnClock(); }, 1000);
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function money(n, cur) {
+  const c = String(cur || (S.data && S.data.currency) || 'aed').toLowerCase();
+  const v = Math.round(Number(n) || 0).toLocaleString(LANG === 'ar' ? 'ar-AE' : 'en-US');
+  if (c === 'usd') return `$${v}`;
+  if (c === 'eur') return `€${v}`;
+  return LANG === 'ar' ? `${v} درهم` : `AED ${v}`;
+}
+/** Iceland booking (USD, English, Iceland Stays brand, airport ride card). */
+function IS() { return !!(S.data && S.data.guest && S.data.guest.market === 'is'); }
+function day(iso) {
+  if (!iso) return '';
+  const d = new Date(iso + 'T12:00:00Z');
+  return d.toLocaleDateString(LANG === 'ar' ? 'ar-AE' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+}
+function time(v) {
+  const [h, m] = String(v || '11:00').split(':').map(Number);
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  const am = h < 12;
+  return LANG === 'ar' ? `${hh}:${String(m).padStart(2, '0')} ${am ? 'صباحاً' : 'مساءً'}` : `${hh}:${String(m).padStart(2, '0')} ${am ? 'AM' : 'PM'}`;
+}
+function api(qs) { return '/api/checkin/stay?t=' + encodeURIComponent(TOKEN) + (PREVIEW ? '&preview=1' : '') + (qs || ''); }
+/* ---------- demo (/u/demo/stay?case=all|busy|early) — sample data, no server, no money ---------- */
+// Demo photos: a real Water's Edge 2-bed listing (418182).
+const DEMO_PHOTOS = ["https://hostaway-platform.s3.us-west-2.amazonaws.com/listing/84963-418182-Yi1eEXHJqDi-Cnv3KqCCxZ-z30--6m157edWgWa04--gc-698ad89bb48e9", "https://hostaway-platform.s3.us-west-2.amazonaws.com/listing/84963-418182-elw9iSH5iGQMyWkayKFJ06aZMjfVvib0mZdvm8fAQSc-698ada972ec4b", "https://hostaway-platform.s3.us-west-2.amazonaws.com/listing/84963-418182-mWvxWuhgb1NRXBmJC2v1A4lWrzuS1v4vu8Zv9nz87qQ-698ad593ce9b3", "https://hostaway-platform.s3.us-west-2.amazonaws.com/listing/84963-418182-h7lxxCHwLK6nD3jhB2B4gGXljvOaukfguMlx8rOeJOY-69b2a49b26170", "https://hostaway-platform.s3.us-west-2.amazonaws.com/listing/84963-418182-mp1JFsFGERmMUfd-nQZuXRxsCCBP7J7WcYAFwOv5DRw-688b5dbd3e61c", "https://hostaway-platform.s3.us-west-2.amazonaws.com/listing/84963-418182-ZP5sQddX5PWwZ2HPRihduU47TJ0LEmyDG5uwbu2ScxQ-698ad54a0a97b"];
+const DEMO_CASE = TOKEN === 'demo' ? (['all', 'busy', 'early', 'airbnb', 'move', 'movenow', 'more', 'bought', 'late13', 'late22', 'noon'].includes(new URLSearchParams(location.search).get('case')) ? new URLSearchParams(location.search).get('case') : 'all') : null;
+function demoData() {
+  const BOUGHT = DEMO_CASE === 'bought';   // bought 1 night earlier, opens the link again
+  const LATE = DEMO_CASE === 'late13' ? { option: '13:00', price: 150 } : DEMO_CASE === 'late22' ? { option: '22:00', price: 750 } : null;   // paid late check-out, opens the link again
+  const co = addDays(new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10), 1);
+  const late = DEMO_CASE === 'all' || DEMO_CASE === 'airbnb' || DEMO_CASE === 'more' ? [{ v: '13:00', price: 150 }, { v: '22:00', price: 750 }] : DEMO_CASE === 'busy' || DEMO_CASE === 'move' || DEMO_CASE === 'movenow' ? [{ v: '13:00', price: 150 }] : [];
+  const ext = !!LATE || DEMO_CASE === 'early' || DEMO_CASE === 'all' || DEMO_CASE === 'airbnb' || DEMO_CASE === 'move' || DEMO_CASE === 'movenow' || DEMO_CASE === 'more';   // 9 free nights, then the flat is booked
+  const MORE = DEMO_CASE === 'more';   // own flat: 1 night free; another 2-bed in the building: 9 nights
+  return {
+    guest: { firstName: 'Mohammed', flat: '5110', building: 'Paramount Tower', platform: MORE ? 'Booking.com' : null, checkout: co, checkoutTime: LATE ? LATE.option : '11:00', closed: false, lang: null, otaSave: DEMO_CASE !== 'airbnb' },   // demo = a Booking.com guest (owner 2026-11-06)
+    free: LATE || DEMO_CASE === 'noon' ? null : { current: '11:00', confirmed: null },
+    late: LATE ? { options: LATE.option === '13:00' ? [{ v: '22:00', price: 600, upgrade: true, full: 750, paid: 150 }] : [], bought: LATE, reason: null }
+      : { options: late, bought: null, reason: DEMO_CASE === 'early' ? 'same_day_early_checkin' : null },
+    extend: { available: ext, maxNights: MORE ? 1 : ext ? 9 : 0, credit: LATE ? LATE.price : null,
+      more: MORE ? { label: '3504', nights: 9, readyAt: '13:00', photos: DEMO_PHOTOS, bedrooms: 2, bathrooms: 2, maxGuests: 8, place: 'building', freeOut: true, sameType: true } : null, mode: DEMO_CASE === 'airbnb' ? 'request' : 'pay', start: co, quotes: {},
+      moveTo: DEMO_CASE === 'early' ? { label: '517 B10', from: '513 B10', readyAt: '15:00', photos: DEMO_PHOTOS, bedrooms: 2, bathrooms: 2, maxGuests: 6, place: 'community', freeOut: false, sameType: true }
+        : DEMO_CASE === 'move' || DEMO_CASE === 'movenow' ? { label: '517 B10', from: '513 B10', readyAt: DEMO_CASE === 'movenow' ? '11:00' : '13:00', photos: DEMO_PHOTOS, bedrooms: 2, bathrooms: 2, maxGuests: 6, place: 'community', freeOut: true, sameType: true } : null, reason: ext ? null : 'next_night_taken', siteSearch: ext ? null : 'https://www.desertkey.ae/site/search?city=abu-dhabi&start=' + co + '&end=' + addDays(co, 2) + '&guests=2&ref=stay',
+      bought: BOUGHT ? { nights: 1, start: co, end: addDays(co, 1), price: 889, state: 'demo', finalEnd: addDays(co, 1), totalNights: 1, totalPaid: 889, flat: '513 B10', building: "Water's Edge", outTime: '11:00', moved: false, nextToken: 'demo' } : null },
+    payments: { live: false, publishableKey: null },
+  };
+}
+function demoPost(b) {
+  const d = S.data, ok = (data) => ({ ok: true, status: 200, data: { ok: true, ...data } });
+  const credit = d.extend.credit && !b.more ? d.extend.credit : 0;   // a paid 1 PM comes off own-flat nights
+  if (b.action === 'quote') { const price = (DEMO_CASE === 'airbnb' ? Math.round(demoNights(b.nights) / 0.92 / 10) * 10 : demoNights(b.nights)) - credit; /* Airbnb ≈ no 8% direct discount */ return ok({ nights: b.nights, price, perNight: Math.round(price / b.nights), end: addDays(d.extend.start, b.nights), credit }); }
+  if (b.action === 'intent') return ok({ demo: true, amount: b.kind === 'late' ? (d.late.options.find((o) => o.v === b.option) || {}).price : demoNights(b.nights) - credit });
+  if (b.action === 'confirm') {
+    if (b.kind !== 'late') return ok({ state: 'demo', end: S.pick.end });
+    // Like the server after a paid late check-out: 1 PM → 10 PM for the difference + the 1 PM off extra nights.
+    const o = S.pick.option, paid = d.late.bought ? d.late.bought.price + S.pick.price : S.pick.price;
+    const p22 = (d.late.options.find((x) => x.v === '22:00' && !x.upgrade) || {}).price;
+    d.late.bought = { option: o, price: paid }; d.free = null; d.guest.checkoutTime = o;
+    d.late.options = o === '13:00' && p22 ? [{ v: '22:00', price: p22 - paid, upgrade: true, full: p22, paid }] : [];
+    // Both 1 PM and 10 PM (owner 2026-12-01): what was paid comes off own-flat nights.
+    d.extend.credit = d.extend.available && !d.extend.moveTo && d.extend.mode !== 'request' ? paid : null;
+    if (o === '22:00') d.extend.more = null;
+    return ok({ option: o });
+  }
+  if (b.action === 'confirm_time') { if (d.free) d.free.confirmed = b.time; return ok({ time: b.time }); }
+  if (b.action === 'tap') return ok({});
+  if (b.action === 'pick') return ok({});
+  if (b.action === 'site_search') return ok({});
+  if (b.action === 'request_extend') return ok({ nights: b.nights, end: addDays(d.extend.start, b.nights) });
+  return { ok: false, status: 400, data: {} };
+}
+function demoNights(n) {   // Fri + Sat nights cost more, like the real prices
+  let t = 0;
+  for (let i = 0; i < n; i++) { const wd = new Date(addDays(S.data.extend.start, i) + 'T12:00:00Z').getUTCDay(); t += wd === 5 || wd === 6 ? 1090 : 889; }
+  return t;
+}
+function reviewBar(rv) {
+  const el = document.createElement('div');
+  el.style.cssText = 'background:#e8f4fb;border:1px solid #9ccbe6;border-radius:12px;padding:10px 12px;margin-bottom:16px;font-size:13px;direction:ltr;text-align:left';
+  const when = rv.at ? new Date(rv.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: S.data && S.data.guest.market === 'is' ? 'Atlantic/Reykjavik' : 'Asia/Dubai' }) : '';
+  const who = esc(rv.guestName || 'the guest');
+  el.innerHTML = rv.page
+    ? `<b>Staff view</b> · what ${who} saw${when ? ' on ' + esc(when) : ''} · nothing can be paid`
+    : rv.rebuilt
+      ? `<b>Staff view</b> · ${who}'s start screen, rebuilt (opened before copies were kept): their pick and price are exact, other prices may differ · nothing can be paid`
+      : `<b>Staff view</b> · no saved copy for ${who} (opened before copies were kept) · this is the page today`;
+  if ((rv.page || rv.rebuilt) && rv.done) {
+    const tabs = document.createElement('div');
+    tabs.style.cssText = 'margin-top:6px';
+    const link = (k, t) => `<a href="#" data-rv="${k}" style="color:var(--teal);margin-right:12px">${t}</a>`;
+    tabs.innerHTML = link('page', 'Their pick') + link('done', 'Screen after')
+      + `<a href="${location.pathname}?preview=1" target="_blank" rel="noopener" style="color:var(--teal);margin-right:12px">Page now ↗</a>`;
+    tabs.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-rv]'); if (!a) return;
+      e.preventDefault();
+      if (a.dataset.rv === 'done') { S.done = rv.done; renderDone(); } else { S.done = null; render(); }
+      tabs.querySelectorAll('[data-rv]').forEach((x) => { x.style.fontWeight = x === a ? '700' : '400'; });
+      window.scrollTo(0, 0);
+    });
+    el.appendChild(tabs);
+    tabs.querySelector('[data-rv="page"]').style.fontWeight = '700';
+  }
+  $('.wrap').insertBefore(el, $('.wrap').children[1]);
+}
+/* Staff replay only (owner 2026-11-13): booking source + reasons, at the very bottom. */
+function whyBox(why) {
+  if (!why || document.getElementById('whyBox')) return;
+  const el = document.createElement('div');
+  el.id = 'whyBox';
+  el.style.cssText = 'background:#fff8e6;border:1px solid #e8cf8a;border-radius:12px;padding:12px 14px;margin:24px 0 120px;font-size:13px;line-height:1.5;direction:ltr;text-align:left;color:#3a3320';
+  el.innerHTML = `<div style="font-weight:700;margin-bottom:6px">Why (staff only)</div>`
+    + `<div style="margin-bottom:6px">Booking from: <b>${esc(why.source || 'Unknown')}</b></div>`
+    + (why.lines || []).map((l) => `<div style="margin-top:4px">• ${esc(l)}</div>`).join('');
+  $('.wrap').appendChild(el);
+}
+function reviewPick(p) {
+  if (!p || !S.data) return null;
+  if (p.kind === 'free') return { kind: 'free', time: p.time, price: 0 };
+  if (p.kind === 'late') {
+    const o = (S.data.late.options || []).find((x) => x.v === p.option);
+    return o ? { kind: 'late', option: o.v, price: o.price, currency: o.currency } : null;
+  }
+  const q = S.quotes[p.nights];
+  if (S.data.extend.mode === 'request') return { kind: 'request', nights: p.nights, end: addDays(S.data.extend.start, p.nights) };
+  return { kind: 'extend', nights: p.nights, price: q && q.price ? q.price : 0, end: q && q.end ? q.end : null };
+}
+// No saved copy: lay what we know (free time, late options at their first open,
+// what they bought at the price paid) over today's data to show the start screen.
+function rebuildStart(rv) {
+  const d = S.data, b = rv.rebuild, g = d.guest;
+  g.closed = false;
+  g.checkoutTime = b.freeTime;
+  d.free = { current: b.freeTime, confirmed: null };
+  d.late = { reason: b.late.length ? null : d.late.reason, options: b.late, bought: null };
+  const ex = d.extend;
+  const n = b.sale ? b.sale.nights : (rv.pick && rv.pick.kind === 'extend' ? rv.pick.nights : 0);
+  if (n) {
+    const quotes = {};
+    if (b.sale) quotes[b.sale.nights] = { price: b.sale.price, perNight: Math.round(b.sale.price / b.sale.nights), end: b.sale.end };
+    d.extend = Object.assign({}, ex, { available: true, maxNights: Math.max(n, ex.available ? ex.maxNights : 0), quotes: Object.assign({}, ex.available ? ex.quotes : {}, quotes), reason: null, bought: null });
+  } else d.extend = Object.assign({}, ex, { bought: null });
+  rv.rebuilt = true;
+}
+async function bootReview() {
+  const w = T();
+  let rv = null;
+  try { const r = await fetch('/api/checkin/stay-review?t=' + encodeURIComponent(TOKEN), { cache: 'no-store' }); if (r.ok) rv = await r.json(); } catch (_) {}
+  if (!rv) return showMsg('⚠️', w.loadErr, 'Staff view: sign in to the ops app first.');
+  if (!rv.page) {   // no copy → today's page (staff fetch: no view counted)
+    const r = await fetch(api(), { cache: 'no-store' }).catch(() => null);
+    if (!r || !r.ok) { showMsg('🕚', w.closed, w.closedText); reviewBar(rv); return; }
+    S.data = await r.json();
+    if (rv.rebuild) rebuildStart(rv);
+  } else S.data = rv.page;
+  for (const [n, q] of Object.entries(S.data.extend.quotes || {})) S.quotes[n] = q;
+  for (const [n, q] of Object.entries(rv.page ? rv.quotes || {} : {})) S.quotes[n] = q;
+  // The other flat's screen ("Need more nights?"): the prices the guest got there, if they opened it.
+  if (S.data.extend.more) S.data.extend.more.quotes = rv.page ? rv.moreQuotes || {} : {};
+  S.rvMoreOpened = !!rv.moreOpened;
+  if (S.data.guest.lang) LANG = S.data.guest.lang;
+  if (IS()) LANG = 'en';
+  if (rv.page || rv.rebuilt) S.pick = reviewPick(rv.pick);
+  brandMarket();
+  render();
+  reviewBar(rv);
+  whyBox(rv.why);
+  if (rv.done && rv.done.kind === 'request' && !rv.done.end) rv.done.end = addDays(S.data.extend.start, rv.done.nights);
+  if (rv.done && rv.done.kind === 'request') rv.done.msg = '';
+}
+
+function demoBar() {
+  const cases = [['all', 'Everything open'], ['busy', 'Night after busy'], ['early', 'Next guest arrives early'], ['airbnb', 'Airbnb guest'], ['move', 'Own flat booked → other flat'], ['movenow', 'Other flat, ready now'], ['more', 'Own flat: 1 night → other flat'], ['bought', 'Bought 1 night, opens the link again'], ['late13', 'Paid 1 PM, opens the link again'], ['late22', 'Paid 10 PM, opens the link again'], ['noon', '11 AM–1 PM, own flat booked']];
+  const el = document.createElement('div');
+  el.style.cssText = 'background:#fff7e0;border:1px solid #f0d58a;border-radius:12px;padding:10px 12px;margin-bottom:16px;font-size:13px;direction:ltr;text-align:left';
+  el.innerHTML = '<b>Demo</b> · sample guest, no real payment<br>' + cases.map(([k, t]) =>
+    k === DEMO_CASE ? `<b style="color:var(--teal)">${t}</b>` : `<a href="?case=${k}&lang=${LANG}" style="color:var(--teal)">${t}</a>`).join(' · ');
+  $('.wrap').insertBefore(el, $('.wrap').children[1]);
+}
+
+async function post(body) {
+  if (S.ownExt && body && body.kind !== 'late') body = { ...body, more: 1 };   // the page is showing the other flat ("Need more nights?")
+  if (DEMO_CASE) return demoPost(body);
+  if (REVIEW) return { status: 200, ok: false, data: {} };
+  const r = await fetch(api(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => null);
+  return { status: r.status, ok: r.ok && d && d.ok !== false, data: d || {} };
+}
+
+/* ---------- state ---------- */
+const S = {
+  data: null,
+  pick: null,                 // { kind:'late', option, price } | { kind:'extend', nights, price, end }
+  quotes: {},                 // nights → { price, perNight, end } | 'loading' | null
+  pay: { stripe: null, elements: null, clientSecret: null, intentId: null, busy: false },
+  done: null,
+};
+
+/* ---------- render ---------- */
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  $('#langBtn').textContent = LANG === 'ar' ? 'English' : 'العربية';
+}
+
+/* site = true on dead ends (link not found, load error): a button to our
+   website so the guest has somewhere to go (owner, 2026-11-14). Desert Key
+   hosts only: the Iceland page has its own brand. */
+function showMsg(icon, title, text, site, back) {
+  $('#loading').hidden = true; $('#offer').hidden = true; $('#bar').hidden = true;
+  // back = true on a confirmation the guest can still change: a button back to the options (owner 2026-11-15).
+  $('#msgBack').hidden = !back; $('#msgBack').disabled = false; $('#msgBack').textContent = T().changeBtn;
+  $('#msgIcon').textContent = icon; $('#msgTitle').textContent = title; $('#msgText').textContent = text;
+  $('#msgBox').hidden = true; $('#msgMore').hidden = true; $('#msgMoreHint').hidden = true; delete $('#msgMore').dataset.mode;
+  const sb = $('#msgSite');
+  sb.hidden = !(site && /(^|\.)desertkey\.ae$|^localhost$/.test(location.hostname));
+  sb.textContent = T().siteBtn;
+  $('#msg').hidden = false;
+  renderXfer();
+}
+
+/* Iceland: the airport ride card, under the offer and under every end screen.
+   Hidden for flats it can't drive to (the API sends transfer: null). */
+const ICE_KEYS = 'Kindly leave the keys on the kitchen counter or in the lockbox outside your door. Thank you for staying with us, and safe travels!';
+function renderXfer() {
+  const t = S.data && S.data.transfer;
+  $('#xfer').hidden = !t;
+  if (!t) return;
+  $('#xferOut').href = t.outUrl;
+  $('#xferAddr').textContent = t.address || '';
+  $('#xferNote').hidden = !t.address;
+  // The offer sits above it; on an end screen it follows the message.
+  const after = $('#msg').hidden ? $('#offer') : $('#msg');
+  if (after.nextElementSibling !== $('#xfer')) after.after($('#xfer'));
+}
+function brandMarket() {
+  if (!IS()) return;
+  document.title = 'Your check-out · Iceland Stays';
+  $('.brand').innerHTML = '<span>Iceland Stays 🇮🇸</span>';
+  $('#langBtn').hidden = true;
+}
+
+function render() {
+  const d = S.data, w = T();
+  applyLang();
+  if (!d) return;
+  if (S.done) return renderDone();
+  const g = d.guest;
+  // Bought extra nights → always their own box, also after the page closed (owner 2026-11-30).
+  const b0 = d.extend && d.extend.bought;
+  if (b0 && b0.start && (b0.state === 'booked' || b0.state === 'demo')) return showBought(b0);
+  if (g.closed) return showMsg('🕚', w.closed, w.closedText);
+  // Paid late check-out (1 PM or 10 PM) → their box first, "Add more nights" opens the options (owner 2026-12-01).
+  if (d.late.bought && !ext0(d).bought && !S.lateOpen) return showLateBought(d.late.bought);
+  const lateOpts = d.late.options || [];
+  const ext = d.extend || {};
+  const canExt = ext.available && ext.maxNights > 0;
+
+  const free = d.free || null;
+  // Already bought on an earlier visit, nothing else to choose.
+  if (!lateOpts.length && !canExt && !free) {
+    if (ext.bought) return showMsg('🌙', w.doneExt(day(ext.bought.end)), w.doneExtText);
+    if (d.late.bought) return showMsg('🕐', w.doneLate(time(d.late.bought.option)), w.doneLateText);
+    // Own flat booked, nothing to sell (owner 2026-12-01): the same page as always —
+    // the 11 AM row and "See other apartments" under it. Only without even that: the message.
+    if (!ext.siteSearch || ext.bought) return showMsg('🧳', w.nothing, w.nothingText);
+  }
+  const still = !free && !lateOpts.length && !canExt && !d.late.bought;   // nothing to tap but the website row
+
+  $('#loading').hidden = true; $('#msg').hidden = true; $('#offer').hidden = false; $('#bar').hidden = still;
+  $('#hTitle').textContent = lateOpts.length || canExt ? w.title(g.firstName) : w.titleFree(g.firstName);
+  $('#stayChip').innerHTML = w.chip(g.flat, day(g.checkout), time(g.checkoutTime));
+
+  // When do you leave? Free time first, then the paid later times.
+  // After 11:00 the free row can't be confirmed any more, but it stays on the page (same look every time, owner 2026-12-01).
+  const fixed11 = !free && !d.late.bought;
+  $('#lateSect').hidden = !free && !lateOpts.length && !d.late.bought && !fixed11;
+  $('#lateHead').textContent = w.lateHead;
+  const p = S.pick;
+  const rows = [];
+  if (d.late.bought) {
+    rows.push(`<div class="row" style="cursor:default"><span class="rt"><b>✓ ${esc(w.already(time(d.late.bought.option)))}</b></span></div>`);
+    // 1 PM paid → 10 PM for the difference (owner 2026-11-15).
+    for (const o of lateOpts.filter((x) => x.upgrade)) {
+      const sel = p && p.kind === 'late' && p.option === o.v;
+      rows.push(`<button type="button" class="row${sel ? ' sel' : ''}" data-late="${esc(o.v)}" role="radio" aria-checked="${sel}">
+        <span class="rt"><b>${esc(w.leaveAt(time(o.v)))}</b><small>${esc(w.upSub)}</small></span>
+        <span class="pr">${esc(money(o.price, o.currency))}</span><span class="tick" aria-hidden="true"></span></button>`);
+    }
+  } else {
+    if (free) {
+      const sel = p && p.kind === 'free' && p.time === free.current;
+      const tag = free.confirmed === free.current ? `<span class="tag">${esc(w.confirmedTag)}</span>` : '';
+      rows.push(`<button type="button" class="row${sel ? ' sel' : ''}" data-free="${esc(free.current)}" role="radio" aria-checked="${sel}">
+        <span class="rt"><b>${esc(w.leaveAt(time(free.current)))}${tag}</b><small>${esc(free.current === '11:00' ? w.standard : w.agreed)}</small></span>
+        <span class="pr free">${esc(w.free)}</span><span class="tick" aria-hidden="true"></span></button>`);
+    }
+    for (const o of lateOpts) {
+      const sel = p && p.kind === 'late' && p.option === o.v;
+      rows.push(`<button type="button" class="row${sel ? ' sel' : ''}" data-late="${esc(o.v)}" role="radio" aria-checked="${sel}">
+        <span class="rt"><b>${esc(w.leaveAt(time(o.v)))}</b><small>${esc(Number(String(o.v).slice(0, 2)) >= 20 ? w.late22 : w.late13)}</small></span>
+        <span class="pr">${esc(money(o.price, o.currency))}</span><span class="tick" aria-hidden="true"></span></button>`);
+    }
+    // 11:00–1 PM, own flat booked: their normal 11 AM row, nothing to confirm any more.
+    if (fixed11) rows.unshift(`<div class="row" style="cursor:default"><span class="rt"><b>${esc(w.leaveAt(time(g.checkoutTime || '11:00')))}</b><small>${esc((g.checkoutTime || '11:00') === '11:00' ? w.standard : w.agreed)}</small></span><span class="pr free">${esc(w.free)}</span></div>`);
+  }
+  $('#lateList').innerHTML = rows.join('');
+  // Extra nights picked → these times belong to the old check-out day.
+  $('#lateList').classList.toggle('dim', !!(p && (p.kind === 'extend' || p.kind === 'request')));
+
+  // Own flat booked and no similar flat free → our website search for their dates (owner 2026-11-14).
+  const ask = !canExt && !!ext.siteSearch && !ext.bought;
+  $('#askSect').hidden = !ask;
+  if (ask) {
+    $('#askHead').textContent = w.extHead;
+    $('#askTitle').textContent = w.askTitle;
+    $('#askGo').textContent = w.askGo;
+    $('#askText').textContent = w.askText(day(ext.start));
+    $('#askBtn').href = REVIEW ? '#' : ext.siteSearch;
+  }
+
+  // Stay more nights: tap the new check-out day.
+  $('#extSect').hidden = !canExt;
+  if (canExt) {
+    const MV = ext.moveTo;   // own flat booked → the nights are in another flat
+
+        // Every multi-unit guest (owner 2026-11-22): book by 1 PM the day before check-out
+    // (26h before the next guest's 3 PM check-in) to be sure to keep the same flat.
+        S.ownDeadline = !MV && ext.multiUnit && !IS() && ext.mode !== 'request'
+      ? Date.parse(ext.start + 'T15:00:00+04:00') - 26 * 3600e3 : null;
+    // Already past (clock skew, or the page was just refreshed at zero): no clock, no new ask.
+    if (S.ownDeadline && S.ownDeadline <= NOW()) S.ownDeadline = null;
+    renderOwnClock();
+    // Booking.com / Expedia guests: extra nights here are at our direct price, 10% under the OTA's.
+    const OTA = !!S.data.guest.otaSave && ext.mode !== 'request';
+    const PLAT = OTA && S.data.guest.platform && !/airbnb/i.test(S.data.guest.platform) ? S.data.guest.platform : null;   // Airbnb = plain '10% off' tag (owner 2026-11-14);   // UAE platform guest: 'X% less than <platform>' tag (owner 2026-11-13, brought back)
+    $('#moveText').hidden = !MV; $('#moveFree').hidden = !MV;
+    $('#extBox').classList.toggle('mv', !!MV);
+    if (MV) {
+      const freeTag = !!MV.freeOut && MV.readyAt !== '15:00';
+      $('#moveText').innerHTML = w.moveText(MV.from, MV.label, day(ext.start), MV);
+      $('#moveFree').innerHTML = freeTag
+        ? `<span class="mvfree"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${w.moveFree(MV.from, MV.readyAt)}</span></span>`
+        : `<span class="mvtag">${esc(w.moveTag(MV.readyAt, MV.freeOut))}</span>`;
+    }
+    // ONE photo of that type of flat (same listing); tap = all photos full screen.
+    // Swipeable on the card: the first two load with the page (a tiny blurred
+    // copy first under the first one), the rest as the guest swipes.
+    const pics = MV && Array.isArray(MV.photos) ? MV.photos.slice(0, 15) : [];
+    S.movePics = pics;
+    $('#movePics').hidden = !pics.length;
+    if (pics.length && $('#movePics').dataset.for !== MV.label) {
+      const hero = $('#movePics');
+      hero.dataset.for = MV.label;
+      hero.setAttribute('aria-label', `${MV.label} · ${pics.length} photos`);
+      hero.innerHTML = `<div class="mvtrack">${pics.map((u, k) => `<button type="button" class="mvslide" data-pic="${k}" aria-label="${k + 1} / ${pics.length}"${k === 0 ? ` style="background-image:url('${esc(picUrl(u, 48))}')"` : ''}><img src="${esc(picUrl(u, 720))}" alt="" loading="${k < 2 ? 'eager' : 'lazy'}"></button>`).join('')}</div>${pics.length > 1 ? `<span class="cnt">1 / ${pics.length}</span>` : ''}`;
+      // Fade each sharp photo in (no inline handlers: CSP).
+      hero.querySelectorAll('img').forEach((im) => { const show = () => im.classList.add('on'); if (im.complete && im.naturalWidth) show(); else { im.addEventListener('load', show); im.addEventListener('error', show); } });
+      const track = hero.querySelector('.mvtrack'), cnt = hero.querySelector('.cnt');
+      if (cnt) track.addEventListener('scroll', () => { cnt.textContent = `${Math.round(Math.abs(track.scrollLeft) / (track.clientWidth || 1)) + 1} / ${pics.length}`; }, { passive: true });
+      $('#viewerStrip').innerHTML = ''; $('#viewerStrip').dataset.for = '';
+    }
+    const REQ = ext.mode === 'request';   // Airbnb: ask, no price, no payment here
+    // A paid 1 PM late check-out comes off extra nights in the same flat (owner 2026-11-15).
+    const CREDIT = !REQ && !MV && ext.credit > 0 ? ext.credit : 0;
+    $('#creditNote').hidden = !CREDIT;
+    if (CREDIT) $('#creditNote').textContent = w.creditNote(money(CREDIT));
+    $('#extHint').textContent = REQ ? w.reqHint : IS() ? w.extHint.replace('AED', String(S.data.currency || 'usd').toUpperCase()) : w.extHint;
+    const selN = S.pick && (S.pick.kind === 'extend' || S.pick.kind === 'request') ? S.pick.nights : null;
+    const loc = LANG === 'ar' ? 'ar-AE' : 'en-GB';
+    const cells = [];
+    // Today (the current check-out day) first, greyed: "you are here". Two full weeks
+    // to start; tapping the LAST night shown opens more rows (calGrow): +1 week,
+    // +1 week, then about a month, up to 90 nights (owner 2026-11-13: old look, no button).
+    // Days after the flat is booked are shown struck through.
+    const vis = calVisible(ext, selN);
+    const shown = Math.min(ext.maxNights, vis);
+    for (let n = 0; n <= vis; n++) {
+      const iso = addDays(ext.start, n), dt = new Date(iso + 'T12:00:00Z');
+      const wd = dt.toLocaleDateString(loc, { weekday: 'short', timeZone: 'UTC' });
+      const dn = dt.toLocaleDateString('en-GB', { day: 'numeric', timeZone: 'UTC' });
+      const mo = n === 0 || dn === '1' ? dt.toLocaleDateString(loc, { month: 'short', timeZone: 'UTC' }) : '';
+      if (n === 0) { cells.push(`<div class="day out${selN ? ' in' : ''}" aria-hidden="true"><small>${esc(wd)}</small><b>${esc(dn)}</b><i>${esc(mo)}</i></div>`); continue; }
+      if (n > shown) { cells.push(`<div class="day taken" aria-label="${esc(day(iso) + ' · ' + w.taken)}"><small>${esc(wd)}</small><b>${esc(dn)}</b><i>${esc(w.taken)}</i></div>`); continue; }
+      // The last night shown, when more can open: a small arrow (owner 2026-11-13).
+      const cls = (selN === n ? ' sel' : selN && n < selN ? ' in' : '') + (n === shown && shown < ext.maxNights && vis < CAL_MAX ? ' more' : '');
+      const cq = S.quotes[n];
+      const under = cq && cq !== 'loading' ? `<i class="pr">${REQ ? '≈' : ''}${esc(shortMoney(cq.price))}</i>` : `<i>${esc(mo)}</i>`;
+      // Nudge preview: a tiny "−8%" / "−20%" on the night the weekly / monthly price starts.
+      // The "−8%" sits INSIDE that day, in place of its weekday (the column already
+      // says it), with a green border — owner 2026-11-13: between rows it read as the day above.
+      const dpct = NUDGE && !REQ && (n === 7 || n === 28) && cq && cq !== 'loading' && cq.discount && cq.discount.pct > 0 ? cq.discount.pct : 0;
+      if (dpct) S.calDisc = Object.assign(S.calDisc || {}, { [n]: dpct });
+      cells.push(`<button type="button" class="day${cls}${dpct ? ' disc' : ''}" data-n="${n}" role="radio" aria-checked="${selN === n}" aria-label="${esc(day(iso))}">${dpct ? `<small class="dpct">−${dpct}%</small>` : `<small>${esc(wd)}</small>`}<b>${esc(dn)}</b>${under}</button>`);
+    }
+    $('#cal').innerHTML = cells.join('');
+    // One small line under the calendar explains the green days (nudge preview).
+    const dk = S.calDisc || {};
+    const legend = NUDGE && !REQ && (dk[7] || dk[28]) ? `<div class="dlegend">${[dk[7] ? w.legendWeek(dk[7]) : '', dk[28] && vis >= 28 ? w.legendMonth(dk[28]) : ''].filter(Boolean).join(' · ')}</div>` : '';
+    if (legend) $('#cal').insertAdjacentHTML('beforeend', legend);
+    const q = selN ? S.quotes[selN] : null;
+    // ONE saving tag, in the heading (owner 2026-11-14: was "Cheaper than Booking.com" up here
+    // plus "X% less than Booking.com" under the calendar). It says 10% until a night is picked,
+    // then the real saving for those nights (weekly / monthly stays save more).
+    const platPct = PLAT && q && q !== 'loading' && q.platform && q.platform.pct > 0 ? q.platform.pct : 10;
+    $('#extHead').innerHTML = esc(w.extHead) + (PLAT ? ` <span class="otatag">${esc(w.lessThan(platPct, PLAT))}</span>` : OTA ? ` <span class="otatag">${esc(w.off10)}</span>` : '');
+    // Airbnb: an APPROXIMATE price (shown only, paid in Airbnb); no price yet → the old 'Through Airbnb'.
+    if (REQ) $('#nquote').innerHTML = !selN ? ''
+      : q && q !== 'loading' ? `<span class="until">${w.nightsLine(selN, day(S.pick.end))}</span><span class="amt">≈ ${esc(money(q.price))}<small>${esc(w.approxAirbnb)}</small></span>`
+      : `<span class="until">${w.nightsLine(selN, day(S.pick.end))}</span><span class="via">${esc(w.viaAirbnb)}</span>`;
+    else $('#nquote').innerHTML = REVIEW && S.ownExt && !S.rvMoreOpened ? `<span class="until">${STAFF_NOTE_NOT_OPENED}</span>`
+      : !selN ? ''
+      : q === 'loading' ? `<span class="until">${esc(w.priceLoading)}</span>`
+      : REVIEW && q === undefined ? `<span class="until">${S.ownExt ? STAFF_NOTE_NO_PRICE_MORE : STAFF_NOTE_NO_PRICE}</span>`
+      : !q ? `<span class="until" style="color:var(--danger)">${esc(w.priceErr)}</span>`
+      : PLAT && q.platform && q.platform.pct > 0
+        // Platform guests: the real platform price for these nights, struck; the saving tag is in the heading.
+        ? `<span class="until">${w.nightsLine(selN, day(q.end))}</span><span class="amt"><s>${esc(money(q.platform.price))}</s>${esc(money(q.price))}<small>${esc(w.inclTax)}</small></span>`
+      : !OTA && q.discount && q.discount.pct > 0
+        // Direct guests only (owner 2026-11-14): weekly / monthly discount tag + the price without it struck.
+        ? `<span class="until">${w.nightsLine(selN, day(q.end))}<span class="tag disc">${esc(w.discTag(q.discount.pct, q.discount.kind))}</span></span><span class="amt"><s>${esc(money(q.discount.before))}</s>${esc(money(q.price))}<small>${esc(w.inclTax)}</small></span>`
+        : `<span class="until">${w.nightsLine(selN, day(q.end))}</span><span class="amt">${OTA ? `<s>${esc(money((q.price + (q.credit || 0)) / 0.9))}</s>` : ''}${esc(money(q.price))}<small>${esc(w.inclTax)}</small></span>`;
+    renderNudge(ext, selN, REQ);
+    // "Need more than 1 night?" → the other flat; in that view, the way back.
+    const more = !MV && !REQ && ext.more && ext.more.nights > ext.maxNights ? ext.more : null;
+    const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+    $('#moreList').hidden = !(more || S.ownExt);
+    $('#moreList').classList.toggle('back', !more && !!S.ownExt);
+    if (more) $('#moreRow').innerHTML = `<span class="rt"><b>${esc(w.moreTitle(ext.maxNights))}</b><small>${esc(w.moreText(more.nights, more.label, more))}</small></span>${CHEV}`;
+    else if (S.ownExt) $('#moreRow').innerHTML = `${CHEV}<span class="rt"><b>${esc(w.moreBack(g.flat, S.ownExt.maxNights))}</b></span>`;
+  } else $('#moreList').hidden = true;
+  renderBar();
+  renderXfer();
+  if (canExt) void prefetchQuotes(Math.min(ext.maxNights, calVisible(ext)));
+}
+
+// How far the calendar reaches (owner 2026-11-13): two weeks, then each tap on
+// the last shown day opens the next step — +1 week, +1 week, +1 month, to 90.
+const CAL_STEPS = [13, 20, 27, 30];   // rows of 7 from the check-out day; max 30 nights (owner 2026-11-13)
+const CAL_MAX = 30;   // server STAY_MAX_NIGHTS
+function calVisible(ext, selN) {
+  let v = S.calLimit || CAL_STEPS[0];
+  if (selN && selN > v) v = CAL_STEPS.find((x) => x >= selN) || CAL_MAX;   // a pick beyond (staff replay)
+  return Math.min(v, CAL_MAX);
+}
+function calGrow(n) {
+  const ext = S.data.extend, v = calVisible(ext);
+  if (n !== Math.min(ext.maxNights, v) || ext.maxNights <= v) return;
+  S.calLimit = CAL_STEPS.find((x) => x > v) || CAL_MAX;
+}
+// Listing photos at phone size through our server (the originals are ~0.5 MB).
+function picUrl(u, w) { return u; }
+function openViewer(i) {
+  const v = $('#viewer'), strip = $('#viewerStrip'), pics = S.movePics || [];
+  // Built on first open, not with the page: big photos only for guests who look.
+  if (pics.length && strip.dataset.for !== pics[0]) {
+    strip.dataset.for = pics[0];
+    strip.innerHTML = pics.map((u, k) => `<img src="${esc(picUrl(u, 1200))}" alt="photo ${k + 1}" loading="${Math.abs(k - i) < 2 ? 'eager' : 'lazy'}" style="background-image:url('${esc(picUrl(u, k === 0 ? 720 : 48))}')">`).join('');
+  }
+  v.hidden = false; document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => { slideTo(strip, i); viewerCount(); });
+}
+// Photo strips scroll the other way in Arabic (scrollLeft runs 0 → negative), so
+// always place and read a strip by photo number, never by a raw scrollLeft.
+function slideAt(el) { return el ? Math.round(Math.abs(el.scrollLeft) / Math.max(1, el.clientWidth)) : 0; }
+function slideTo(el, i) {
+  if (!el) return;
+  const sign = getComputedStyle(el).direction === 'rtl' ? -1 : 1, x = sign * i * el.clientWidth;
+  // Safari can report the right scrollLeft while still showing the far end after
+  // a direction flip, and then ignores a "no change" write: nudge, then set.
+  el.scrollLeft = x + sign; el.scrollLeft = x;
+}
+function closeViewer() { $('#viewer').hidden = true; document.body.style.overflow = ''; }
+function viewerCount() {
+  const strip = $('#viewerStrip'), n = strip.children.length;
+  $('#viewerCount').textContent = n ? `${slideAt(strip) + 1} / ${n}` : '';
+}
+function shortMoney(n) { return Math.round(Number(n) || 0).toLocaleString(LANG === 'ar' ? 'ar-AE' : 'en-US'); }
+
+function addDays(iso, n) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+
+function pickLabel() {
+  const w = T(), p = S.pick;
+  if (!p) return '';
+  if (p.kind === 'late') return w.leaveAt(time(p.option));
+  if (p.kind === 'free') return p.time ? time(p.time) : '';
+  return w.night(p.nights);
+}
+
+const WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+const WA_NUMBER = '97145490436';   // our guest WhatsApp line (Conduit)
+
+function renderBar() {
+  const w = T(), p = S.pick;
+  $('#barBtn').classList.remove('wa');
+  if (p && p.kind === 'request') {
+    $('#barBtn').classList.remove('ap'); $('#barBtn').classList.add('wa');
+    $('#barBtn').innerHTML = `${WA_SVG}<span>${esc(w.reqBtn(w.night(p.nights)))}</span>`;
+    $('#barBtn').disabled = S.pay.busy;
+    return;
+  }
+  if (p && (p.kind === 'free')) {
+    $('#barBtn').classList.remove('ap');
+    $('#barBtn').textContent = p.time ? w.confirmAt(time(p.time)) : w.pickTime;
+    $('#barBtn').disabled = !p.time || S.pay.busy;
+    return;
+  }
+  const ready = p && p.price > 0;
+  const ap = ready && HAS_APPLE_PAY;
+  $('#barBtn').classList.toggle('ap', ap);
+  if (ap) $('#barBtn').innerHTML = `${APPLE_PAY_SVG}<span>${esc(money(p.price, p.currency))} · ${esc(pickLabel())}</span>`;
+  else $('#barBtn').textContent = ready ? w.payWhat(money(p.price, p.currency), pickLabel()) : w.pickOne;
+  $('#barBtn').disabled = !ready;
+  renderOwnClock();
+}
+
+// Black Apple Pay button on phones that have Apple Pay (the demo always shows it).
+const HAS_APPLE_PAY = (() => { try { return !!DEMO_CASE || !!(window.ApplePaySession && ApplePaySession.canMakePayments()); } catch (_) { return false; } })();
+const APPLE_PAY_SVG = '<svg viewBox="0 0 46 20" aria-label="Apple Pay" role="img"><path fill="#fff" d="M8.4 3.2c.5-.6.9-1.5.8-2.4-.8 0-1.7.5-2.3 1.1-.5.6-.9 1.5-.8 2.3.9.1 1.7-.4 2.3-1zm.8 1.3c-1.3-.1-2.3.7-2.9.7-.6 0-1.5-.7-2.5-.7C2.5 4.5 1.3 5.3.7 6.5c-1.4 2.4-.4 5.9 1 7.8.6.9 1.4 2 2.4 1.9.9 0 1.3-.6 2.4-.6s1.4.6 2.4.6c1 0 1.7-.9 2.3-1.8.7-1 1-2 1-2.1 0 0-2-.8-2-3.1 0-1.9 1.6-2.8 1.6-2.9-.9-1.3-2.3-1.5-2.8-1.5z"/><text x="14.5" y="14.6" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="14" font-weight="600">Pay</text></svg>';
+
+function ext0(d) { return d.extend || {}; }
+// A paid late check-out, opened again (owner 2026-12-01): the same box as the
+// extra-nights buyer — what they have — and "Add more nights" (or, with a 1 PM
+// and no nights free, the 10 PM for the difference) opens the options below it.
+function showLateBought(lb) {
+  const w = T(), d = S.data, g = d.guest, ext = ext0(d);
+  const canExt = !!(ext.available && ext.maxNights > 0);
+  const up = (d.late.options || []).find((o) => o.upgrade);
+  showMsg('🕐', w.doneLate(time(lb.option)), w.doneLateText);
+  const row = (k, v, hl) => `<div class="r${hl ? ' hl' : ''}"><span>${esc(k)}</span><b>${v}</b></div>`;
+  $('#msgBox').innerHTML =
+    (g.flat ? row(w.bFlat, `<bdi>${esc(g.flat)}</bdi>${g.building ? ' · ' + esc(g.building) : ''}`) : '') +
+    row(w.bLate, esc(time(lb.option))) +
+    (lb.price > 0 ? row(w.bPaid, esc(money(lb.price))) : '') +
+    row(w.bOutNow, `${esc(day(g.checkout))} · ${esc(time(lb.option))}`, true);
+  $('#msgBox').hidden = false;
+  if (!canExt && !up) return;
+  const a = $('#msgMore');
+  a.href = '#'; a.dataset.mode = 'late';
+  a.textContent = canExt ? w.bMore : w.leaveAt(time(up.v));
+  a.hidden = false;
+  // One night's price (late credit already off) — not on the screen right after paying.
+  const q1 = canExt && ext.mode !== 'request' && ext.quotes ? ext.quotes[1] : null;
+  if (q1 && q1.price > 0 && !S.justBought) { $('#msgMoreHint').textContent = w.bFromPrice(money(q1.price)); $('#msgMoreHint').hidden = false; }
+}
+
+// The buyer's own screen (owner 2026-11-30): what they bought, in a box, and
+// "Add more nights" → the page of the booking they are in now.
+function showBought(b) {
+  const w = T(), n = b.totalNights || b.nights, end = b.finalEnd || b.end, paid = b.totalPaid != null ? b.totalPaid : b.price;
+  showMsg('🌙', w.doneExt(day(end)), b.moved && b.flat ? w.bTextMoved(n, b.flat) : w.bText(n));
+  const row = (k, v, hl) => `<div class="r${hl ? ' hl' : ''}"><span>${esc(k)}</span><b>${v}</b></div>`;
+  $('#msgBox').innerHTML =
+    (b.flat ? row(w.bFlat, `<bdi>${esc(b.flat)}</bdi>${b.building ? ' · ' + esc(b.building) : ''}`) : '') +
+    row(w.bNights, `${esc(w.night(n))} · ${esc(w.bFrom(day(b.start)))}`) +
+    (paid > 0 ? row(w.bPaid, esc(money(paid))) : '') +
+    row(w.bOut, `${esc(day(end))} · ${esc(time(b.outTime || '11:00'))}`, true);
+  $('#msgBox').hidden = false;
+  if (!b.nextToken) return;
+  const a = $('#msgMore');
+  a.href = REVIEW ? '#' : DEMO_CASE ? `?case=all&lang=${LANG}` : `/u/${encodeURIComponent(b.nextToken)}/stay?lang=${LANG}${PREVIEW ? '&preview=1' : ''}`;
+  a.textContent = w.bMore; a.hidden = false;
+  // The price of one more night, a moment after the box. Only when they open the page
+  // AGAIN, not on the screen right after paying (owner 2026-11-30).
+  if (S.justBought || REVIEW) return;
+  const hint = (p, cur) => { if (!(p > 0) || $('#msg').hidden || $('#msgMore').hidden) return; $('#msgMoreHint').textContent = T().bFromPrice(money(p, cur)); $('#msgMoreHint').hidden = false; };
+  if (DEMO_CASE) return hint(889);
+  if (!S.morePrice) S.morePrice = fetch(api('&peek=next'), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  S.morePrice.then((m) => { if (m) hint(m.price, m.currency); });
+}
+$('#msgMore').addEventListener('click', (e) => {
+  if ($('#msgMore').dataset.mode === 'late') {
+    e.preventDefault();
+    S.lateOpen = true; delete $('#msgMore').dataset.mode;
+    render(); renderBar(); window.scrollTo(0, 0);
+    if (!DEMO_CASE && !REVIEW && !PREVIEW) void post({ action: 'tap', el: 'add-more-late' }).catch(() => {});
+    return;
+  }
+  if (DEMO_CASE || REVIEW || PREVIEW) return;
+  try { fetch(api(), { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'tap', el: 'add-more' }) }).catch(() => {}); } catch (_) {}
+});
+
+function renderDone() {
+  const w = T(), r = S.done;
+  if (r.kind === 'request') {
+    showMsg('💬', w.reqDone, w.reqDoneText, false, true);
+    if (DEMO_CASE) $('#msgText').insertAdjacentHTML('afterend', `<div class="waprev"><b>${esc(w.demoWa)}</b><br>${esc(r.msg)}</div>`);
+    return;
+  }
+  if (r.kind === 'free') return showMsg('👋', w.doneFree(time(r.time)), IS() ? ICE_KEYS : w.doneFreeText, false, true);
+  // 1 PM can still become 10 PM or extra nights; a payment still being confirmed can't be changed yet.
+  if (r.kind === 'late') return showMsg('🕐', w.doneLate(time(r.option)), w.doneLateText, false, r.state !== 'pending');
+  // Staff replay of a paid move: the guest never saw a message here — the page
+  // sent them to the new flat's check-in page. Show its top line, not a guess.
+  if (r.moved) {
+    const m = r.moved, to = m.to || '?', from = m.from || '?';
+    const outT = m.out === '13:00' ? '1:00 PM' : '11:00 AM';
+    const inT = m.in === '11:00' ? 'right away' : m.in === '13:00' ? 'from 1:00 PM' : 'from 3:00 PM';
+    const free = m.out === '13:00' || m.in === '13:00';
+    document.querySelectorAll('#msg .waprev, #msg iframe').forEach((e) => e.remove());
+    showMsg('✅', `Booked! You're staying in ${to}`, `Leave ${from} at ${outT} · check in ${inT}${free ? ' · free' : ''}`);
+    if (m.token) {
+      // The real page they were sent to, loaded live: exactly what they see if
+      // they open it now (same address the page sent them to).
+      const q = new URLSearchParams({ moved: '1', from: m.from || '', to: m.to || '', out: m.out, in: m.in || '15:00', lang: LANG });
+      const url = `/u/${encodeURIComponent(m.token)}?${q}`;
+      $('#msgTitle').textContent = 'After paying, they were sent to this page';
+      $('#msgText').textContent = 'Their new booking\'s check-in page, loaded live: this is what they see if they open it now.';
+      $('#msgText').insertAdjacentHTML('afterend', `<div class="waprev"><a href="${esc(url)}" target="_blank" rel="noopener" style="color:var(--teal)">Open it full size</a></div><iframe src="${esc(url)}" title="Guest's page" style="width:100%;height:1500px;border:1px solid #ddd;border-radius:12px;margin-top:12px;background:#fff"></iframe>`);
+    } else {
+      $('#msgText').insertAdjacentHTML('afterend', `<div class="waprev">After paying, the page sent them straight to the check-in page of <b>${esc(to)}</b>: this line on top, then that flat's address, door code and parking.</div>`);
+    }
+    return;
+  }
+  const mv = S.data.extend && S.data.extend.moveTo;
+  // Moved to another flat: go straight to that flat's check-in steps, with
+  // both times on top (the form shows them in a banner).
+  if (mv && (r.formToken || DEMO_CASE === 'move') && (r.state === 'booked' || r.state === 'demo')) {
+    const q = new URLSearchParams({ moved: '1', from: mv.from, to: mv.label, out: mv.freeOut ? '13:00' : '11:00', in: mv.readyAt, lang: LANG });
+    location.href = DEMO_CASE ? `/form/index.html?demo=move&m=ae&${q}` : `/u/${encodeURIComponent(r.formToken)}?${q}`;
+    return showMsg('🌙', w.doneExt(day(r.end)), '');
+  }
+  if (r.state === 'booked' || r.state === 'demo') return showMsg('🌙', w.doneExt(day(r.end)), mv ? w.doneMoveText(mv.from, mv.label, day(S.data.extend.start), mv.readyAt, !!mv.freeOut) : w.doneExtText);
+  return showMsg('🌙', w.doneExt(day(r.end)), w.doneExtWait);
+}
+
+$('#xferOut').addEventListener('click', () => { if (!DEMO_CASE) void post({ action: 'tap', el: 'xfer-out' }).catch(() => {}); });
+
+/* ---------- "Change my choice": from a confirmation back to the options (owner 2026-11-15) ----------
+   11 AM confirmed, 1 PM paid or an Airbnb request sent → the guest can still pick something else.
+   The page is loaded again first: a paid 1 PM changes what is offered (10 PM for the difference,
+   extra nights with the 1 PM taken off). */
+$('#msgBack').addEventListener('click', async () => {
+  const was = S.done;
+  if (!was || !S.data) return;
+  $('#msgBack').disabled = true;
+  S.done = null; S.pick = null; S.calLimit = 0; S.calDisc = null; S.lateOpen = true;
+  if (was.kind === 'free' && S.data.free) S.data.free.confirmed = was.time;   // "Confirmed" tag at once
+  if (REVIEW) { render(); window.scrollTo(0, 0); return; }   // staff replay: their page again
+  S.quotes = {}; PREFETCHED = 0; for (const k of Object.keys(QUOTE_REQ)) delete QUOTE_REQ[k];   // prices may have changed
+  if (!DEMO_CASE) void post({ action: 'tap', el: 'change' }).catch(() => {});
+  const ok = await reload().catch(() => false);
+  if (!ok) render();
+  window.scrollTo(0, 0);
+});
+
+/* ---------- "Need more nights?": the other flat and back (owner 2026-11-14) ---------- */
+function moreView(own) {   // the extra-nights offer as the page shows it for the other flat
+  return { ...own, maxNights: own.more.nights, quotes: own.more.quotes || {}, more: null, pendingMore: false,
+    moveTo: { ...own.more, from: S.data.guest.flat, ownNights: own.maxNights } };
+}
+function setMore(on) {
+  const own = S.ownExt || S.data.extend;
+  if (on && own.more) { S.ownExt = own; S.data.extend = moreView(own); }
+  else if (!on && S.ownExt) { S.data.extend = S.ownExt; S.ownExt = null; }
+  S.quotes = {};
+  for (const [n, q] of Object.entries(S.data.extend.quotes || {})) S.quotes[n] = q;
+  if (S.pick && S.pick.kind !== 'late') S.pick = null;
+  S.calLimit = 0; S.calDisc = null;
+  PREFETCHED = 0; for (const k of Object.keys(QUOTE_REQ)) delete QUOTE_REQ[k];   // prices are per flat: ask again
+  render();
+  $('#extSect').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+$('#moreRow').addEventListener('click', () => {
+  const open = !S.ownExt;
+  setMore(open);
+  if (open && !DEMO_CASE) void post({ action: 'tap', el: 'more-row' }).catch(() => {});
+});
+
+/* ---------- picking ---------- */
+document.addEventListener('click', (e) => {
+  const ng = e.target.closest('[data-nudge]');
+  if (ng) { const n = Number(ng.dataset.nudge); S.calLimit = Math.max(S.calLimit || 0, CAL_STEPS.find((x) => x >= n) || CAL_MAX); void pickNights(n); return; }
+  const late = e.target.closest('[data-late]');
+  if (late) {
+    const o = (S.data.late.options || []).find((x) => x.v === late.dataset.late);
+    if (o) { S.calLimit = 0; S.pick = { kind: 'late', option: o.v, price: o.price, currency: o.currency, upgrade: !!o.upgrade }; render(); }   // extra rows close again (owner 2026-11-14)
+    return;
+  }
+  const fr = e.target.closest('[data-free]');
+  if (fr) { S.calLimit = 0; S.pick = { kind: 'free', time: fr.dataset.free, price: 0 }; render(); return; }
+  const pic = e.target.closest('[data-pic]');
+  if (pic) { openViewer(Number(pic.dataset.pic)); return; }
+  if (e.target.closest('#viewerClose')) { closeViewer(); return; }
+  const chip = e.target.closest('[data-n]');
+  if (chip) { pickNights(Number(chip.dataset.n)); }
+});
+
+const QUOTE_REQ = {};
+// Staff replay only: a day with no saved price is NOT the guest's "Could not get the price" error.
+const STAFF_NOTE_NOT_OPENED = 'Staff note: the guest never opened this other-flat screen, so they saw no prices here.';
+const STAFF_NOTE_NO_PRICE = 'Staff note: the guest did not load a price for this day.';
+const STAFF_NOTE_NO_PRICE_MORE = 'Staff note: no price saved for this day. Other-flat prices are saved from 12 Dec 2026.';
+function fetchQuote(n) {
+  if (REVIEW) { if (S.quotes[n] === 'loading') delete S.quotes[n]; return Promise.resolve(); }   // only the prices they got
+  if (!QUOTE_REQ[n]) {
+    QUOTE_REQ[n] = post({ action: 'quote', nights: n }).catch(() => ({ ok: false })).then((r) => {
+      S.quotes[n] = r.ok ? { price: r.data.price, perNight: r.data.perNight, end: r.data.end, discount: r.data.discount || null, platform: r.data.platform || null, credit: r.data.credit || 0 } : null;
+      if (!r.ok) delete QUOTE_REQ[n];   // a later tap may try again
+      if (S.pick && S.pick.kind === 'extend' && S.pick.nights === n && S.quotes[n]) { S.pick.price = S.quotes[n].price; S.pick.end = S.quotes[n].end; }
+    });
+  }
+  return QUOTE_REQ[n];
+}
+
+// "Stay 7 nights for AED X more: 8% off every night" (preview with ?nudge=1).
+function renderNudge(ext, selN, REQ) {
+  const el = $('#nudge'); if (!el) return;
+  el.hidden = true; el.innerHTML = '';
+  if (!NUDGE || REQ || !selN) return;
+  const target = selN >= 4 && selN <= 6 && ext.maxNights >= 7 ? 7 : selN >= 20 && selN <= 27 && ext.maxNights >= 28 ? 28 : 0;
+  if (!target) return;
+  const qa = S.quotes[selN], qb = S.quotes[target];
+  if (qb === undefined) { void fetchQuote(target).then(() => { if (!S.done) render(); }); return; }
+  if (!qa || qa === 'loading' || !qb || qb === 'loading' || !qb.discount || !(qb.discount.pct > 0)) return;
+  el.innerHTML = `<button type="button" class="nudgebtn" data-nudge="${target}">${T().nudge(target, day(qb.end), Math.round(qb.price - qa.price), qb.discount.pct, qb.discount.kind)}</button>`;
+  el.hidden = false;
+}
+async function pickNights(n) {
+  calGrow(n);   // the last shown day opens more dates
+  void post({ action: 'pick', nights: n }).catch(() => {});   // the tap is the pick, not the price fetch
+  if (S.data.extend.mode === 'request') {
+    S.pick = { kind: 'request', nights: n, end: addDays(S.data.extend.start, n) }; render();
+    if (S.quotes[n] === undefined) { await fetchQuote(n); render(); }
+    return;
+  }
+  S.pick = { kind: 'extend', nights: n, price: 0, end: null };
+  const known = S.quotes[n];
+  if (known && known !== 'loading') { S.pick.price = known.price; S.pick.end = known.end; render(); return; }
+  if (REVIEW) { render(); return; }   // staff replay: only what they got — a saved failure (null) or nothing
+  S.quotes[n] = 'loading'; render();
+  await fetchQuote(n);
+  render();
+}
+
+// Fill in the price under every day once, quietly, in the background.
+// All missing prices in ONE request, drawn together (owner 2026-11-13: they
+// came in one by one). Falls back to one-by-one if the batch fails.
+let PREFETCHED = 0;
+async function prefetchQuotes(max) {
+  if (PREFETCHED >= max) return;
+  PREFETCHED = max;
+  const ns = [];
+  for (let n = 1; n <= max; n++) if (S.quotes[n] === undefined && !QUOTE_REQ[n]) ns.push(n);
+  if (!ns.length || REVIEW) return;
+  const batch = post({ action: 'quotes', from: ns[0], to: ns[ns.length - 1] }).catch(() => ({ ok: false }));
+  ns.forEach((n) => { QUOTE_REQ[n] = batch; });
+  const r = await batch;
+  if (r.ok && r.data && r.data.quotes) {
+    for (const n of ns) {
+      const q = r.data.quotes[n];
+      S.quotes[n] = q ? { price: q.price, perNight: q.perNight, end: q.end, discount: q.discount || null, platform: q.platform || null, credit: q.credit || 0 } : null;
+      if (S.pick && S.pick.kind === 'extend' && S.pick.nights === n && q) { S.pick.price = q.price; S.pick.end = q.end; }
+    }
+    if (!S.done) render();
+    // Then quietly the rest up to 30, so the next rows open with prices already there (owner 2026-11-14).
+    const ext = S.data.extend;
+    if (ext && max < Math.min(ext.maxNights, CAL_MAX)) void prefetchQuotes(Math.min(ext.maxNights, CAL_MAX));
+    return;
+  }
+  ns.forEach((n) => { delete QUOTE_REQ[n]; });
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(6, ns.length) }, async () => {
+    while (i < ns.length) { const n = ns[i++]; await fetchQuote(n); }
+  }));
+  if (!S.done) render();
+}
+
+/* ---------- paying ---------- */
+let STRIPE_JS = null;
+function ensureStripeJs() {
+  if (window.Stripe) return Promise.resolve(true);
+  if (STRIPE_JS) return STRIPE_JS;
+  STRIPE_JS = new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = 'https://js.stripe.com/v3/'; s.async = true;
+    s.onload = () => resolve(!!window.Stripe); s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+  return STRIPE_JS;
+}
+
+function sheetErr(msg) { $('#sErr').textContent = msg || ''; $('#sErr').hidden = !msg; }
+function openSheet() {
+  const w = T(), p = S.pick;
+  $('#sTitle').textContent = w.sheetTitle;
+  $('#sWhat').textContent = p.kind === 'extend' && p.end ? `${pickLabel()} · ${day(p.end)}` : pickLabel();
+  $('#sTot').textContent = money(p.price, p.currency);
+  $('#sSub').textContent = p.kind === 'extend' ? w.subExt : p.upgrade ? w.subUp : w.subLate;
+  $('#sPay').textContent = w.pay(money(p.price, p.currency)); $('#sPay').disabled = false;
+  $('#sClose').textContent = w.close;
+  $('#express').hidden = true; $('#express').innerHTML = ''; $('#or').hidden = true;
+  $('#payEl').hidden = true; $('#payEl').innerHTML = '';
+  sheetErr('');
+  S.pay.clientSecret = null; S.pay.intentId = null; S.pay.elements = null;
+  $('#sheetBg').hidden = false; document.body.style.overflow = 'hidden';
+  void startPayment();
+}
+function closeSheet() { if (S.pay.busy) return; $('#sheetBg').hidden = true; document.body.style.overflow = ''; }
+
+async function startPayment() {
+  const w = T(), p = S.pick;
+  $('#sPay').disabled = true;
+  $('#sLoadTx').textContent = w.payLoading; $('#sLoad').hidden = false;
+  try { await startPaymentInner(w, p); } finally { $('#sLoad').hidden = true; }
+}
+async function startPaymentInner(w, p) {
+  const body = p.kind === 'late' ? { action: 'intent', kind: 'late', option: p.option } : { action: 'intent', kind: 'extend', nights: p.nights };
+  const r = await post(body).catch(() => ({ ok: false, status: 0, data: {} }));
+  if (r.status === 409) { sheetErr(w.gone); await reload(); return; }
+  if (!r.ok) { sheetErr(w.err); $('#sPay').disabled = false; return; }
+  if (r.data.amount && r.data.amount !== p.price) {   // the server's price wins
+    p.price = r.data.amount; $('#sTot').textContent = money(p.price, p.currency);
+    $('#sPay').textContent = w.pay(money(p.price, p.currency)); renderBar();
+  }
+  if (r.data.demo || !r.data.clientSecret) { S.pay.intentId = 'demo'; $('#sPay').disabled = false; return; }
+  if (!(await ensureStripeJs())) { sheetErr(w.err); return; }
+  S.pay.stripe = S.pay.stripe || window.Stripe(S.data.payments.publishableKey);
+  S.pay.clientSecret = r.data.clientSecret; S.pay.intentId = r.data.intentId;
+  S.pay.elements = S.pay.stripe.elements({
+    clientSecret: r.data.clientSecret, locale: LANG === 'ar' ? 'ar' : 'en',
+    appearance: { theme: 'stripe', variables: { colorPrimary: '#0e4f4a', borderRadius: '10px' } },
+  });
+  // One-tap Apple Pay / Google Pay — shown only when the device has a wallet.
+  try {
+    const ece = S.pay.elements.create('expressCheckout', {
+      buttonType: { applePay: 'buy', googlePay: 'buy' }, buttonTheme: { applePay: 'black', googlePay: 'black' },
+      buttonHeight: 50, paymentMethods: { link: 'never' },
+    });
+    ece.on('ready', (e) => {
+      const m = e && e.availablePaymentMethods; const has = m && Object.values(m).some(Boolean);
+      $('#express').hidden = !has; $('#or').textContent = w.or; $('#or').hidden = !has;
+    });
+    ece.on('loaderror', () => { $('#express').hidden = true; $('#or').hidden = true; });
+    ece.on('confirm', () => void charge());
+    ece.mount('#express');
+  } catch (_) { /* old SDK → card form only */ }
+  S.pay.elements.create('payment', {
+    layout: 'tabs', fields: { billingDetails: { address: { country: 'never' } } }, wallets: { applePay: 'never', googlePay: 'never', link: 'never' },
+  }).mount('#payEl');
+  $('#payEl').hidden = false;
+  $('#sPay').disabled = false;
+}
+
+async function charge() {
+  const w = T(), p = S.pick, btn = $('#sPay');
+  if (S.pay.busy) return;
+  S.pay.busy = true; btn.disabled = true; btn.textContent = w.paying; sheetErr('');
+  try {
+    if (S.pay.clientSecret) {
+      // Elements were created WITH the clientSecret → don't pass it again here.
+      const { error, paymentIntent } = await S.pay.stripe.confirmPayment({
+        elements: S.pay.elements, redirect: 'if_required',
+        confirmParams: { payment_method_data: { billing_details: { address: { country: 'AE' } } } },
+      });
+      if (error) { sheetErr(error.message || w.err); return; }
+      if (!paymentIntent || !['succeeded', 'processing'].includes(paymentIntent.status)) { sheetErr(w.err); return; }
+      S.pay.intentId = paymentIntent.id;
+    }
+    const r = await post({ action: 'confirm', kind: p.kind, intentId: S.pay.intentId === 'demo' ? null : S.pay.intentId });
+    if (r.data && r.data.refunded) { S.pay.busy = false; closeSheet(); showMsg('↩️', w.refunded, ''); return; }
+    if (!r.ok) {
+      // Paid but not confirmed yet: the 15-minute backup finishes it. Never ask to pay twice.
+      if (S.pay.clientSecret) { S.done = { kind: p.kind, option: p.option, end: p.end, state: 'pending' }; S.pay.busy = false; closeSheet(); renderDone(); return; }
+      sheetErr(w.err); return;
+    }
+    S.done = p.kind === 'late' ? { kind: 'late', option: r.data.option || p.option } : { kind: 'extend', end: r.data.end || p.end, state: r.data.state, formToken: r.data.formToken || null };
+    S.pay.busy = false; closeSheet();
+    const d0 = S.done;
+    if (!DEMO_CASE && d0.kind === 'extend' && d0.state === 'booked' && !d0.formToken) {
+      S.done = null; S.justBought = true;   // this screen: no "one more night from" line
+      const ok = await reload().catch(() => false);
+      if (!ok || !(S.data.extend && S.data.extend.bought && S.data.extend.bought.start)) { S.done = d0; renderDone(); }
+    } else renderDone();
+    window.scrollTo(0, 0);
+  } catch (_) {
+    sheetErr(w.err);
+  } finally {
+    S.pay.busy = false;
+    if (btn.textContent === w.paying) { btn.disabled = false; btn.textContent = w.pay(money(p.price, p.currency)); }
+  }
+}
+
+$('#askBtn').addEventListener('click', (e) => {
+  if (REVIEW || !S.data) { e.preventDefault(); return; }   // staff replay: look only
+  void post({ action: 'site_search' }).catch(() => null);   // counted; the link opens the website
+});
+
+$('#barBtn').addEventListener('click', async () => {
+  if (REVIEW) return;   // staff replay: look, never pay or confirm
+  const p = S.pick;
+  if (p && p.kind === 'request') {
+    if (S.pay.busy) return;
+    const w = T(), g = S.data.guest;
+    const msg = w.reqMsg(g.firstName, g.flat, w.night(p.nights), day(p.end));
+    // Open WhatsApp inside the tap (phones block it after an await); the demo only shows the text.
+    if (!DEMO_CASE) window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    S.pay.busy = true; renderBar();
+    await post({ action: 'request_extend', nights: p.nights }).catch(() => null);   // team note; WhatsApp is the real request
+    S.pay.busy = false;
+    S.done = { kind: 'request', nights: p.nights, end: p.end, msg }; renderDone(); window.scrollTo(0, 0);
+    return;
+  }
+  if (p && (p.kind === 'free')) {
+    if (!p.time || S.pay.busy) return;
+    S.pay.busy = true; renderBar();
+    const r = await post({ action: 'confirm_time', time: p.time }).catch(() => ({ ok: false }));
+    S.pay.busy = false;
+    if (!r.ok) { await reload(); return; }
+    S.done = { kind: 'free', time: p.time }; renderDone(); window.scrollTo(0, 0);
+    return;
+  }
+  if (p && p.price > 0) openSheet();
+});
+$('#sPay').addEventListener('click', () => {
+  if (!S.pay.clientSecret && S.pay.intentId !== 'demo') return void startPayment();
+  void charge();
+});
+$('#sClose').addEventListener('click', closeSheet);
+$('#sheetBg').addEventListener('click', (e) => { if (e.target === $('#sheetBg')) closeSheet(); });
+$('#langBtn').addEventListener('click', () => {
+  LANG = LANG === 'ar' ? 'en' : 'ar';
+  try { localStorage.setItem('dk-stay-lang', LANG); } catch (_) {}
+  if (!$('#sheetBg').hidden) closeSheet();
+  // Flipping the page direction leaves a photo strip at its far end (the LAST
+  // photo). Put the card's photos back on the one the guest was looking at.
+  const track = document.querySelector('#movePics .mvtrack'), at = slideAt(track);
+  if (S.data) render(); else applyLang();
+  slideTo(track, at);
+  if (!$('#msg').hidden && !S.data) boot();
+});
+
+/* ---------- load ---------- */
+// More nights / another flat still being worked out on the server → ask again, a few times at most.
+let ASKED_AGAIN = 0;
+function askAgain() {
+  if (ASKED_AGAIN >= 4) return;
+  ASKED_AGAIN++;
+  setTimeout(() => { void reload().then(() => { const e = S.ownExt || (S.data && S.data.extend); if (e && e.pendingMore) askAgain(); }).catch(() => {}); }, 4000);
+}
+async function reload() {
+  if (DEMO_CASE) { render(); return true; }
+  const r = await fetch(api(), { cache: 'no-store' });
+  if (!r.ok) return false;
+  const wasMore = !!S.ownExt;
+  S.ownExt = null;
+  S.data = await r.json();
+  if (wasMore) {
+    if (S.data.extend && S.data.extend.available && S.data.extend.more) { S.ownExt = S.data.extend; S.data.extend = moreView(S.ownExt); }
+    else { S.quotes = {}; if (S.pick && S.pick.kind !== 'late') S.pick = null; PREFETCHED = 0; for (const k of Object.keys(QUOTE_REQ)) delete QUOTE_REQ[k]; }
+  }
+  if (S.pick && S.pick.kind === 'late' && !(S.data.late.options || []).some((o) => o.v === S.pick.option)) S.pick = null;
+  if (S.pick && S.pick.kind === 'extend' && (!S.data.extend.available || S.pick.nights > S.data.extend.maxNights)) S.pick = null;
+  // No prices kept (they were dropped on "Change my choice") → the ones that came with the page.
+  if (!Object.keys(S.quotes).length && S.data.extend) for (const [n, q] of Object.entries(S.data.extend.quotes || {})) S.quotes[n] = q;
+  render();
+  return true;
+}
+
+async function boot() {
+  applyLang();
+  const w = T();
+  if (!TOKEN || TOKEN === 'unknown') return showMsg('🔗', w.notFound, w.notFoundText, true);
+  if (TOKEN === 'ended') return showMsg('🕚', w.closed, w.closedText);
+  if (TOKEN === 'early') return showMsg('🗓️', w.early, w.earlyText);
+  if (DEMO_CASE) { S.data = demoData(); demoBar(); render(); return; }
+  if (REVIEW) return bootReview();
+  try {
+    const pf = window.__STAY_PREFETCH__;   // started in <head> by the server shell
+    const r = pf && pf.url === api() ? await pf.p.catch(() => fetch(api(), { cache: 'no-store' })) : await fetch(api(), { cache: 'no-store' });
+    if (r.status === 404) return showMsg('🔗', w.notFound, w.notFoundText, true);
+    if (!r.ok) return showMsg('⚠️', w.loadErr, w.loadErrText, true);
+    S.data = await r.json();
+    for (const [n, q] of Object.entries(S.data.extend.quotes || {})) S.quotes[n] = q;
+    // Default language: Arabic for Abu Dhabi stays unless the guest chose.
+    let chosen = null; try { chosen = localStorage.getItem('dk-stay-lang'); } catch (_) {}
+    if (!chosen && !new URLSearchParams(location.search).get('lang') && S.data.guest.lang) LANG = S.data.guest.lang;
+    if (IS()) LANG = 'en';   // Iceland: English only
+    brandMarket();
+    render();
+    if (PREVIEW && S.data.why) whyBox(S.data.why);
+    // More nights still being worked out on the server: ask once more shortly.
+    if (S.data.extend && S.data.extend.pendingMore) askAgain();   // staff preview link: reasons at the bottom
+  } catch (_) {
+    showMsg('⚠️', w.loadErr, w.loadErrText, true);
+  }
+}
+boot();
+
+$('#viewerStrip').addEventListener('scroll', viewerCount, { passive: true });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#viewer').hidden) closeViewer(); });
+</script>
+
+<script>
+/* PREVIEW ONLY: Zeekr airport ride (no server, no money). */
+const RIDE = { price: 299, air: 'DXB', flt: '', open: false, done: false };
+const RW = {
+  en: { head: 'Ride to the airport', title: 'Zeekr 9X', sub: 'Private car · up to 5 guests', price: 'AED 299',
+        air: 'Airport', flt: 'Flight time', fltPick: 'Pick your flight time',
+        dxb: ['DXB', 'Dubai International'], dwc: ['DWC', 'Al Maktoum'],
+        pick: (t, b) => `We pick you up at <b>${t}</b> at ${b}.`,
+        fine: 'Your driver helps with your bags and watches your flight. Free cancel up to 24 hours before.',
+        pay: (p) => `${p} · Book ride`, choose: 'Pick your flight time',
+        done: (t, a, b) => `<b>Ride booked.</b> Pick-up <b>${t}</b> at ${b}, to ${a}. The driver's name and number come on WhatsApp the evening before.` },
+  ar: { head: 'توصيلة إلى المطار', title: 'زيكر 9X', sub: 'سيارة خاصة · حتى 5 ضيوف', price: '299 درهم',
+        air: 'المطار', flt: 'موعد الرحلة', fltPick: 'اختر موعد رحلتك',
+        dxb: ['DXB', 'دبي الدولي'], dwc: ['DWC', 'آل مكتوم'],
+        pick: (t, b) => `نستقبلك الساعة <b>${t}</b> عند ${b}.`,
+        fine: 'يساعدك السائق في الحقائب ويتابع رحلتك. إلغاء مجاني حتى 24 ساعة قبل الموعد.',
+        pay: (p) => `${p} · احجز التوصيلة`, choose: 'اختر موعد رحلتك',
+        done: (t, a, b) => `<b>تم حجز التوصيلة.</b> الاستلام الساعة <b>${t}</b> عند ${b} إلى ${a}. يصلك اسم السائق ورقمه على واتساب مساء اليوم السابق.` },
+};
+function rw() { return RW[LANG] || RW.en; }
+function hm(min) { min = (min + 1440) % 1440; const h = Math.floor(min / 60), m = min % 60; const ap = h < 12 ? 'AM' : 'PM'; const h12 = h % 12 || 12; return LANG === 'ar' ? `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}` : `${h12}:${String(m).padStart(2, '0')} ${ap}`; }
+function rideBuilding() { const g = S.data && S.data.guest || {}; return LANG === 'ar' ? 'مدخل ' + (g.building || '') : 'the ' + (g.building || 'building') + ' entrance'; }
+function pickupMin() { const [h, m] = RIDE.flt.split(':').map(Number); return h * 60 + m - (RIDE.air === 'DWC' ? 210 : 180); }
+function renderRide() {
+  const w = rw(), sect = $('#rideSect'); if (!sect) return;
+  sect.hidden = false;
+  $('#rideHead').textContent = w.head; $('#rideTitle').textContent = w.title; $('#rideSub').textContent = w.sub; $('#ridePrice').textContent = w.price;
+  $('#rideRow').classList.toggle('sel', RIDE.open || RIDE.done);
+  $('#rideRow').hidden = false;
+  $('#rideBox').hidden = !RIDE.open || RIDE.done; $('#rideDone').hidden = !RIDE.done;
+  $('#rideAirLbl').textContent = w.air; $('#rideFltLbl').textContent = w.flt; $('#rideFine').textContent = w.fine;
+  $('#ridePills').innerHTML = [['DXB', w.dxb], ['DWC', w.dwc]].map(([k, t]) => `<button type="button" class="pill${RIDE.air === k ? ' sel' : ''}" data-air="${k}">${t[0]}<small>${t[1]}</small></button>`).join('');
+  const sel = $('#rideFlt'); const opts = ['<option value="">' + w.fltPick + '</option>'];
+  for (let m = 12 * 60; m <= 23 * 60 + 45; m += 15) { const v = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; opts.push(`<option value="${v}"${RIDE.flt === v ? ' selected' : ''}>${hm(m)}</option>`); }
+  sel.innerHTML = opts.join('');
+  const has = !!RIDE.flt;
+  $('#ridePick').hidden = !has; if (has) $('#ridePickTx').innerHTML = w.pick(hm(pickupMin()), esc(rideBuilding()));
+  $('#ridePay').disabled = !has;
+  $('#ridePay').innerHTML = has ? `${APPLE_PAY_SVG}<span>${esc(w.pay(w.price))}</span>` : esc(w.choose);
+  $('#ridePay').classList.toggle('ap', has);
+  if (RIDE.done) $('#rideDoneTx').innerHTML = w.done(hm(pickupMin()), RIDE.air, esc(rideBuilding()));
+}
+const _render = render;
+render = function () { const r = _render.apply(this, arguments); if (!$('#offer').hidden) renderRide(); return r; };
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#rideRow')) { if (RIDE.done) return; RIDE.open = !RIDE.open; renderRide(); if (RIDE.open) setTimeout(() => $('#rideBox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
+  const p = e.target.closest('.pill[data-air]'); if (p) { RIDE.air = p.dataset.air; renderRide(); }
+  if (e.target.closest('#ridePay') && RIDE.flt) { RIDE.done = true; RIDE.open = false; renderRide(); }
+});
+document.addEventListener('change', (e) => { if (e.target.id === 'rideFlt') { RIDE.flt = e.target.value; renderRide(); } });
+(function first() { if (S.data && !$('#offer').hidden) renderRide(); else setTimeout(first, 100); })();
+</script>
+</body>
+</html>
