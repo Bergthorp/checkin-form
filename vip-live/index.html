@@ -1795,6 +1795,7 @@
   body.dc3 .dc-terms-card > button#dcTermsClose { margin-top: 18px; min-height: 54px; border-radius: 14px; background: var(--dc3-hero); color: #fff; font-size: 17px; }
   .ups-keep { display: block; margin: 10px auto 0; background: none; border: 0; color: var(--text-soft); font: 600 14px var(--font); text-decoration: underline; cursor: pointer; padding: 8px; }
 </style>
+<style>/* preview: no Water's Edge upgrade on a Dubai demo */ #upLabel,#upCard{display:none!important}</style>
 </head>
 <body>
 <div id="okLayer" hidden role="status" aria-live="polite">
@@ -2566,10 +2567,10 @@
       <section class="vip" id="vipCard" hidden>
         <div class="vip-band"><span>✦ <span id="vipBand">VIP CHECK-IN</span></span><small id="vipOnly">Only 1 car · book early</small></div>
         <div class="vip-strip" id="vipStrip">
-          <div class="vip-sl"><img src="img/vip-2-interior.webp" alt="" loading="lazy"><span><b>1</b><em id="vipC1"></em></span></div>
-          <div class="vip-sl"><img src="img/vip-3-bags.webp" alt="" loading="lazy"><span><b>2</b><em id="vipC2"></em></span></div>
-          <div class="vip-sl"><img src="img/vip-1-greet.webp" alt="" loading="lazy"><span><b>3</b><em id="vipC3"></em></span></div>
-          <div class="vip-sl"><img src="img/vip-4-exterior.webp" alt="" loading="lazy"><span><b>4</b><em id="vipC4"></em></span></div>
+          <div class="vip-sl"><img src="img/vip-4-exterior.webp" alt="" loading="lazy"><span><b>1</b><em id="vipC1"></em></span></div>
+          <div class="vip-sl"><img src="img/vip-2-interior.webp" alt="" loading="lazy"><span><b>2</b><em id="vipC2"></em></span></div>
+          <div class="vip-sl"><img src="img/vip-3-bags.webp" alt="" loading="lazy"><span><b>3</b><em id="vipC3"></em></span></div>
+          <div class="vip-sl"><img src="img/vip-1-greet.webp" alt="" loading="lazy"><span><b>4</b><em id="vipC4"></em></span></div>
         </div>
         <div class="vip-dots" id="vipDots"><i class="on"></i><i></i><i></i><i></i></div>
         <div class="vip-body">
@@ -8121,7 +8122,19 @@ function demoCanalAccess(unlocked) {
 /* Plain preview: 403 B10 (1BR), arriving tomorrow → inside 26h, so unlocked.
    Fake door code + bay, like the canal demo. The guest still fills the form. */
 function demoPreviewBoot() {
-  CHECKIN.checkinDate = demoCanalDay(1); CHECKIN.checkoutDate = demoCanalDay(4); CHECKIN.nights = 3;
+  /* PUBLIC PREVIEW (GitHub Pages): a made-up Dubai guest (Paramount, fake flat + code) who
+     has finished the form, so the page opens on the check-in instructions + VIP card. Nothing is charged. */
+  CHECKIN.checkinDate = demoCanalDay(2); CHECKIN.checkoutDate = demoCanalDay(5); CHECKIN.nights = 3;
+  CHECKIN.emirateLc = 'dubai'; CHECKIN.live = true; CHECKIN.completedAt = new Date().toISOString();
+  CHECKIN.vipArrival = { price: 449, booked: null };
+  CHECKIN.access = { unlocked: true, building: 'Paramount Tower Hotel & Residences', area: 'Business Bay, Dubai', apartment: '2208', floor: '22',
+    doorCode: '4321', parkingSpot: 'P2 – 214', mapUrl: 'https://maps.app.goo.gl/norY5Lt4hDuqGsz58', entry: 'smartlock', desk: 'reception', codeSymbol: '#',
+    guestParking: true, platePrompt: false, parkingNote: 'steep', blockNo: null, blockWord: null, garage: null, parkingMap: 'img/paramount-parking-entrance.webp',
+    parkingMapCap: 'lobby', slides: [{ k: 'garageLobby', src: 'img/arrival/paramount-garage-lobby.webp' }, { k: 'cardTable', src: 'img/arrival/paramount-card-2026-11.webp' }],
+    garageEntry: 'card', cardUse: 'lift', arrivalAssist: false, deskAction: 'original-id', smartlockTurn: null, parkFirst: true, outsideFreeMin: null, cardSpot: 'coffee-table', early: true, codeHidden: false };
+  try { state.arrTime = '16:00'; state.depTime = '11:00'; state.parking = 'no'; } catch (_) {}
+  window.addEventListener('load', () => setTimeout(() => { try { refreshDoneView(); } catch (_) {} }, 80));
+  return;
   // Show everything a guest can see (owner, 2026-10-25): the Booking.com
   // "not a hotel" notice and the real 403 B10 photos link.
   CHECKIN.expectations = true;
@@ -9159,14 +9172,14 @@ if (MOVE) {
    CHECKIN.vipArrival. Local preview without a token: ?vip=1 (nothing is charged). */
 (() => {
   const W = {
-    en: { band:'VIP CHECK-IN', only:'Only 1 car · book early', c:['Recline in a 6-seat Zeekr 9X','We carry your bags to your door','We meet you at arrivals','Arrive in style'],
+    en: { band:'VIP CHECK-IN', only:'Only 1 car · book early', c:['Arrive in style','Recline in a 6-seat Zeekr 9X','We carry your bags to your door','We meet you at arrivals'],
       h:'From the plane to your sofa. No taxi queue.', sub:'Your private driver waits at arrivals and takes you straight to your apartment.',
       perks:['We track your flight, so a delay costs you nothing','Bags carried all the way to your door','Room for 5 guests and their suitcases'],
       per:'per car, up to 5 guests', open:'Book VIP', lAir:'Landing at', lFl:'Flight number', lT:'Landing time on', pick:'Pick your landing time',
       note:'Free cancel up to 24 hours before.', pay:p=>'Pay AED '+p+' by card', or:'or pay by card', paying:'Paying…', err:'The payment did not go through. Please try again.',
       soon:'This landing time is too soon for us to arrange. Please pick a later time.', gone:'Sorry, the VIP car is no longer available for your arrival.',
       done:(a,f,t)=>`<b>VIP check-in booked.</b> Your driver meets you at ${a} arrivals when ${f} lands at ${t}. His name and number come on WhatsApp the day before.` },
-    ar: { band:'تسجيل وصول VIP', only:'سيارة واحدة فقط · احجز مبكرًا', c:['استرخِ في زيكر 9X بستة مقاعد','نحمل حقائبك حتى باب شقتك','نستقبلك في صالة الوصول','وصول بأناقة'],
+    ar: { band:'تسجيل وصول VIP', only:'سيارة واحدة فقط · احجز مبكرًا', c:['وصول بأناقة','استرخِ في زيكر 9X بستة مقاعد','نحمل حقائبك حتى باب شقتك','نستقبلك في صالة الوصول'],
       h:'من الطائرة إلى أريكتك. بدون طابور التاكسي.', sub:'سائقك الخاص ينتظرك في صالة الوصول ويوصلك مباشرة إلى شقتك.',
       perks:['نتابع رحلتك، فالتأخير لا يكلفك شيئًا','نحمل الحقائب حتى باب الشقة','تتسع لـ 5 ضيوف وحقائبهم'],
       per:'للسيارة، حتى 5 ضيوف', open:'احجز VIP', lAir:'الوصول إلى', lFl:'رقم الرحلة', lT:'وقت الهبوط يوم', pick:'اختر وقت الهبوط',
@@ -9285,23 +9298,6 @@ if (MOVE) {
   draw();
 })();
 </script>
-<script>
-/* PREVIEW ONLY (GitHub Pages): jump straight to the end page with the VIP card. Nothing is charged. */
-window.addEventListener('load', () => setTimeout(() => {
-  try {
-    CHECKIN.checkinDate = new Date(Date.now() + 4*3600e3 + 2*864e5).toISOString().slice(0,10);
-    CHECKIN.vipArrival = { price: 449, booked: null };
-    const dv = document.getElementById('doneView'); let p = dv;
-    while (p.parentElement && p.parentElement !== document.body) p = p.parentElement;
-    [...document.body.children].forEach(c => { if (c !== p && c.tagName !== 'SCRIPT') c.style.display = 'none'; });
-    [...dv.parentElement.children].forEach(c => { if (c !== dv) c.style.display = 'none'; });
-    dv.hidden = false; dv.style.display = 'block';
-    [...dv.children].forEach(c => { if (c.id !== 'vipCard') c.style.display = 'none'; });
-    window.scrollTo(0, 0);
-    if (window.vipRender) window.vipRender();
-    const tb = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Autofill'); if (tb && tb.parentElement) tb.parentElement.style.display = 'none';
-  } catch (e) { console.error(e); }
-}, 300));
-</script>
+<script>/* preview: hide the staff test bar */ window.addEventListener('load',()=>setTimeout(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Autofill'); if(b&&b.parentElement) b.parentElement.style.display='none';},300));</script>
 </body>
 </html>
