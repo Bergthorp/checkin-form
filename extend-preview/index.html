@@ -10120,7 +10120,43 @@ if (MOVE) {
   .xs-day .s { display: block; font-size: 13px; color: var(--text-soft); }
   .xs-day .p { flex: none; font-size: 14px; font-weight: 600; color: var(--teal); }
   .xs-day.on { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); background: #f1f8f5; }
-  .xs-nights { border: 1px solid var(--border); border-radius: 12px; padding: 0 14px; }
+  .xs-list { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .xs-list.dim { opacity: .55; }
+  .xs-row { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; border-top: 1px solid #eef0f1; padding: 12px 14px; text-align: left; font-family: var(--font); color: var(--text); cursor: pointer; }
+  .xs-row:first-child { border-top: 0; }
+  .xs-row.sel { background: #f1f8f5; box-shadow: inset 3px 0 0 var(--teal); }
+  .xs-row.fix { cursor: default; }
+  .xs-row .rt { flex: 1; min-width: 0; }
+  .xs-row .rt b { display: block; font-size: 16px; font-weight: 600; }
+  .xs-row .rt small { color: var(--text-soft); font-size: 13px; }
+  .xs-row .pr { font-weight: 700; color: var(--teal); font-size: 15px; white-space: nowrap; }
+  .xs-row .pr.free { font-weight: 600; }
+  .xs-row .tick { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); }
+  .xs-row.sel .tick { border-color: var(--teal); background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat; }
+  .xs-h:has(.xs-ota) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .xs-ota { display: inline-block; background: var(--mint); color: var(--teal); font-size: 11.5px; font-weight: 800; letter-spacing: .02em; text-transform: none; padding: 2px 9px; border-radius: 999px; vertical-align: 1px; }
+  .xs-hint { font-size: 13px; color: var(--text-soft); margin: -4px 0 10px; }
+  .xs-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .xs-d { border: 0; background: #f2f4f4; border-radius: 10px; padding: 8px 0 7px; font-family: var(--font); color: var(--text); cursor: pointer; text-align: center; }
+  .xs-d small { display: block; font-size: 11px; color: var(--text-soft); text-transform: uppercase; letter-spacing: .3px; }
+  .xs-d b { display: block; font-size: 17px; line-height: 1.2; font-weight: 700; }
+  .xs-d i { display: block; font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--teal); height: 12px; }
+  .xs-d.in { background: var(--mint); }
+  .xs-d.sel { background: var(--teal); color: #fff; }
+  .xs-d.sel small, .xs-d.sel i { color: var(--mint); }
+  .xs-d.out { background: none; color: var(--text-soft); cursor: default; }
+  .xs-d.out b { font-weight: 500; }
+  .xs-d.out i { color: var(--text-soft); font-weight: 400; }
+  .xs-d.out.in { background: var(--mint); color: var(--teal); }
+  .xs-d.taken { background: none; color: #b4babd; cursor: default; }
+  .xs-d.taken b { text-decoration: line-through; font-weight: 500; }
+  .xs-d.taken small, .xs-d.taken i { color: #b4babd; font-weight: 400; }
+  .xs-q { margin-top: 12px; min-height: 24px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 15px; }
+  .xs-q .until { color: var(--text-soft); }
+  .xs-q .until b { color: var(--text); }
+  .xs-q .amt { color: var(--teal); font-weight: 800; font-size: 18px; white-space: nowrap; text-align: right; }
+  .xs-q .amt s { display: block; color: #9aa3a8; font-size: 13px; font-weight: 500; }
+  .xs-q .amt small { display: block; color: var(--text-soft); font-size: 12px; font-weight: 500; }
   .xt-tag { display: inline-block; margin-top: 12px; background: #dff1e6; color: #1c6b3f; font-size: 13.5px; font-weight: 600; border-radius: 99px; padding: 3px 10px; }
   .xt-was { color: var(--text-soft); font-weight: 400; font-size: 13.5px; margin-right: 8px; }
   .xt-pre { text-align: center; font-size: 12.5px; color: var(--text-soft); margin-top: 10px; }
@@ -10160,7 +10196,7 @@ if (MOVE) {
      (own flat free the night before / the nights after, today's prices). Here: sample. */
   var O = null;
   var IN_TIMES = ['13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '23:59'];
-  var OUT_TIMES = ['11:00', '12:00', '13:00'];
+  var OUT_TIMES = ['11:00', '13:00', '22:00'];
   function sampleOffer() {
     var a = String(CHECKIN.checkinDate || '').slice(0, 10), b = String(CHECKIN.checkoutDate || '').slice(0, 10);
     if (!a) { var u = new Date(Date.now() + (240 + new Date().getTimezoneOffset()) * 60000); a = add(iso(u), 1); }
@@ -10168,9 +10204,9 @@ if (MOVE) {
     var only = QS.get('xt');
     return { a: a, b: b, platform: 'Booking.com', pct: 10,
       inTime: '15:00', outTime: '11:00',
-      inPrice: { '13:00': 110, '14:00': 79 }, outPrice: { '12:00': 79, '13:00': 110 },   // paid early / late times
+      inPrice: { '13:00': 110, '14:00': 79 }, outPrice: { '13:00': 150, '22:00': 750 }, outPaid: 0,   // paid early times; late 1 PM / super late 10 PM as on the check-out page
       before: only === 'after' ? null : { price: 640 },
-      after: only === 'before' ? null : { prices: [690, 690, 720] } };
+      after: only === 'before' ? null : { prices: [690, 690, 720, 720, 650, 650] } };
   }
   var inLabel = function (v) { return v === '23:59' ? 'Later' : clock(v).replace(':00', ''); };
   var inBig = function () { return O.inTime === '23:59' ? 'After 11:00 PM' : O.inTime <= '15:00' ? 'After ' + clock(O.inTime) : 'Around ' + clock(O.inTime); };
@@ -10225,8 +10261,8 @@ if (MOVE) {
       if (tp) L.push({ label: 'Early check-in · ' + clock(pick.time), price: tp });
       if (pick.n) L.push({ label: '1 extra night · ' + fmt(add(O.a, -1)), price: O.before.price, night: true });
     } else {
-      var lp = pick.time !== O.outTime ? (O.outPrice[pick.time] || 0) : 0;
-      if (lp) L.push({ label: 'Late check-out · ' + clock(pick.time), price: lp });
+      var lp = !pick.n && pick.time !== O.outTime ? Math.max(0, (O.outPrice[pick.time] || 0) - O.outPaid) : 0;
+      if (lp) L.push({ label: (pick.time >= '20:00' ? 'Super late check-out · ' : 'Late check-out · ') + clock(pick.time), price: lp });
       if (pick.n) L.push({ label: nightsTxt(pick.n).replace(/^(\d+) /, '$1 extra '), price: O.after.prices.slice(0, pick.n).reduce(function (s, x) { return s + x; }, 0), night: true });
     }
     return L;
@@ -10247,12 +10283,35 @@ if (MOVE) {
       if (O.before) body += '<div class="xs-h">Day</div><button type="button" class="xs-day' + (pick.n ? ' on' : '') + '" data-xs-day><span><span class="t">Arrive a day earlier</span><span class="s">' + fmt(add(O.a, -1)) + ' · same apartment</span></span><span class="p">' + (pick.n ? '✓ ' : '+ ') + money(O.before.price) + '</span></button>';
       set('Change check-in', '<div class="mb-sub">Now · ' + fmt(O.a) + ', ' + inBig().toLowerCase().replace(/ (am|pm)$/, function (m) { return m.toUpperCase(); }) + '</div>', body + box(L, due, night), foot(due));
     } else {
-      body += '<div class="xs-h">Time</div>' + chips(OUT_TIMES, { time: pick.time, base: O.outTime }, O.outPrice, clock, ' three');
-      if (O.after) {
-        var max = O.after.prices.length;
-        body += '<div class="xs-h">Day</div><div class="xs-nights"><div class="mb-step"><span><span class="t">Extra nights</span><span class="s">' + (pick.n ? 'Until ' + fmt(add(O.b, pick.n)) : 'From ' + money(O.after.prices[0]) + ' a night') + '</span></span><span class="mb-pm"><button type="button" data-xs-pm="-1"' + (pick.n <= 0 ? ' disabled' : '') + ' aria-label="Fewer nights">−</button><b>' + pick.n + '</b><button type="button" data-xs-pm="1"' + (pick.n >= max ? ' disabled' : '') + ' aria-label="More nights">+</button></span></div></div>';
+      var row = function (v, small, pr, free) {
+        var sel = !pick.n && pick.time === v;
+        return '<button type="button" class="xs-row' + (sel ? ' sel' : '') + '" data-xs-out="' + v + '" role="radio" aria-checked="' + sel + '"><span class="rt"><b>Leave at ' + clock(v) + '</b><small>' + small + '</small></span><span class="pr' + (free ? ' free' : '') + '">' + pr + '</span><span class="tick" aria-hidden="true"></span></button>';
+      };
+      var rows = [];
+      if (O.outTime === '11:00') {
+        rows.push(row('11:00', 'Standard check-out', 'Free', true));
+        rows.push(row('13:00', 'Late check-out', money(O.outPrice['13:00'])));
+        rows.push(row('22:00', 'Super late check-out', money(O.outPrice['22:00'])));
+      } else {
+        rows.push('<div class="xs-row fix"><span class="rt"><b>✓ Leave at ' + clock(O.outTime) + '</b><small>' + (O.outTime >= '20:00' ? 'Super late check-out' : 'Late check-out') + ' · paid</small></span></div>');
+        if (O.outTime === '13:00') rows.push(row('22:00', 'Super late check-out · you pay only the difference', money(O.outPrice['22:00'] - O.outPaid)));
       }
-      set('Change check-out', '<div class="mb-sub">Now · ' + fmt(O.b) + ', by ' + clock(O.outTime) + '</div>', body + box(L, due, night), foot(due));
+      body += '<div class="xs-h">When do you leave?</div><div class="xs-list' + (pick.n ? ' dim' : '') + '" role="radiogroup">' + rows.join('') + '</div>';
+      if (O.after) {
+        var max = O.after.prices.length, cells = [], sum = 0;
+        for (var k = 0; k <= 13; k++) {
+          var dt = D(add(O.b, k)), wd = WD[dt.getDay()], dn = dt.getDate(), mo = k === 0 || dn === 1 ? MO[dt.getMonth()] : '';
+          if (k === 0) { cells.push('<div class="xs-d out' + (pick.n ? ' in' : '') + '" aria-hidden="true"><small>' + wd + '</small><b>' + dn + '</b><i>' + mo + '</i></div>'); continue; }
+          if (k > max) { cells.push('<div class="xs-d taken"><small>' + wd + '</small><b>' + dn + '</b><i>Booked</i></div>'); continue; }
+          sum += O.after.prices[k - 1];
+          cells.push('<button type="button" class="xs-d' + (pick.n === k ? ' sel' : pick.n && k < pick.n ? ' in' : '') + '" data-xs-n="' + k + '" role="radio" aria-checked="' + (pick.n === k) + '" aria-label="' + fmt(add(O.b, k)) + '"><small>' + wd + '</small><b>' + dn + '</b><i>' + Math.round(sum).toLocaleString('en-US') + '</i></button>');
+        }
+        body += '<div class="xs-h">Stay more nights' + (O.pct ? '<span class="xs-ota">' + O.pct + '% less than ' + O.platform + '</span>' : '') + '</div>'
+          + '<div class="xs-hint">Tap your new check-out day · total in AED</div><div class="xs-cal" role="radiogroup">' + cells.join('') + '</div>';
+        if (pick.n) body += '<div class="xs-q"><span class="until">' + nightsTxt(pick.n) + ' · check-out <b>' + fmt(add(O.b, pick.n)) + ', 11:00 AM</b></span><span class="amt">' + (O.pct ? '<s>' + money(due / (1 - O.pct / 100)) + '</s>' : '') + money(due) + '<small>incl. taxes</small></span></div>'
+          + '<div class="mb-note" style="margin-top:6px">You keep the same apartment. No extra cleaning fee.</div>';
+      }
+      set('Change check-out', '<div class="mb-sub">Now · ' + fmt(O.b) + ', by ' + clock(O.outTime) + '</div>', body, due ? foot(due) : '');
     }
     last = { lines: L, due: due };
   }
@@ -10273,8 +10332,8 @@ if (MOVE) {
       if (pick.time !== O.inTime) { if (O.inPrice[pick.time]) { IN_TIMES.forEach(function (v) { if (v >= pick.time) delete O.inPrice[v]; }); } O.inTime = pick.time; }
       if (pick.n) { O.a = add(O.a, -1); O.before = null; }
     } else {
-      if (pick.time !== O.outTime) { if (O.outPrice[pick.time]) { OUT_TIMES.forEach(function (v) { if (v <= pick.time) delete O.outPrice[v]; }); } O.outTime = pick.time; }
-      if (pick.n) { O.b = add(O.b, pick.n); O.after.prices = O.after.prices.slice(pick.n); if (!O.after.prices.length) O.after = null; }
+      if (!pick.n && pick.time !== O.outTime) { O.outPaid = O.outPrice[pick.time] || 0; O.outTime = pick.time; }
+      if (pick.n) { O.outTime = '11:00'; O.outPaid = 0;   /* real build: a paid late check-out comes off the extra nights, as on the check-out page */ O.b = add(O.b, pick.n); O.after.prices = O.after.prices.slice(pick.n); if (!O.after.prices.length) O.after = null; }
     }
   }
   function doneView(paid) {
@@ -10308,7 +10367,8 @@ if (MOVE) {
     if (e.target === this) { close(); return; }
     var c = e.target.closest('[data-xs-time]'); if (c) { pick.time = c.getAttribute('data-xs-time'); draw(); return; }
     if (e.target.closest('[data-xs-day]')) { pick.n = pick.n ? 0 : 1; draw(); return; }
-    var pm = e.target.closest('[data-xs-pm]'); if (pm) { pick.n = Math.max(0, Math.min(O.after.prices.length, pick.n + Number(pm.getAttribute('data-xs-pm')))); draw(); return; }
+    var ot = e.target.closest('[data-xs-out]'); if (ot) { pick.time = ot.getAttribute('data-xs-out'); pick.n = 0; draw(); return; }
+    var dn = e.target.closest('[data-xs-n]'); if (dn) { var k = Number(dn.getAttribute('data-xs-n')); pick.n = pick.n === k ? 0 : k; pick.time = O.outTime; draw(); return; }
     var p = e.target.closest('[data-xt-pay]'); if (p) { pay(p); return; }
     if (e.target.closest('[data-xt-save]')) { apply(); saved = view; close(); sync(); setTimeout(function () { saved = ''; sync(); }, 4000); return; }
     if (e.target.closest('[data-xt-close]')) close();
