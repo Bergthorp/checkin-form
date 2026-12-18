@@ -519,24 +519,27 @@
      flags.expectations (Booking.com bookings). */
   .ex-kicker { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--teal-line); margin-bottom: 8px; }
   .ex-sub { font-size: 13.5px; color: var(--text-soft); margin: -14px 0 16px; }
-  /* PREVIEW 2026-12-18: two soft boxes */
-  #expectSection h2 { margin-bottom: 16px; }
-  .ex-cols { display: flex; gap: 12px; margin-bottom: 10px; align-items: stretch; }
+  .ex-cols { display: flex; gap: 12px; margin-bottom: 0; align-items: stretch; }
   @media (max-width: 480px) { .ex-cols { flex-direction: column; gap: 10px; } }
+  /* Two soft boxes (owner's design 2026-12-18): green "included", quiet beige "not included". */
+  #expectSection h2 { margin-bottom: 16px; }
   .ex-col { flex: 1; min-width: 0; border-radius: 16px; padding: 16px 18px 14px; }
   .ex-yes { background: #eaf6ee; }
   .ex-no  { background: #faf6ee; padding-top: 13px; padding-bottom: 11px; }
-  .ex-col b { display: block; font-size: 16px; font-weight: 700; letter-spacing: 0; text-transform: none; margin-bottom: 8px; }
+  .ex-col b { display: block; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
   .ex-yes b { color: var(--teal); }
   .ex-no b { color: var(--text); font-size: 14px; margin-bottom: 6px; }
   .ex-col .it { display: flex; gap: 10px; font-size: 14.5px; line-height: 1.4; padding: 4px 0; color: var(--text); }
   .ex-col .it i { font-style: normal; flex: none; font-weight: 800; width: 14px; text-align: center; }
   .ex-yes .it i { color: #1f7a45; }
   .ex-no .it { color: var(--text-soft); font-size: 13.5px; gap: 7px; padding: 2px 0; }
-  @media (max-width: 480px) { .ex-no { padding-left: 14px; padding-right: 12px; } .ex-no .it { font-size: 13px; gap: 6px; } }
-  .ex-no .it i { color: #b39a78; font-weight: 600; }
-  @media (max-width: 480px) { .ex-no .ex-grid { display: grid; grid-template-columns: max-content 1fr; column-gap: 12px; } }
-  .ex-foot { font-size: 13px; color: var(--text-soft); margin: 0; }
+  .ex-no .it i { color: #b39a78; font-weight: 600; }   /* soft tan: a fact, not a warning */
+  /* Phone: the "not included" box is a short 2×2 grid so it stays small. */
+  @media (max-width: 480px) {
+    .ex-no { padding-left: 14px; padding-right: 12px; }
+    .ex-no .it { font-size: 13px; gap: 6px; }
+    .ex-no .ex-grid { display: grid; grid-template-columns: max-content 1fr; column-gap: 12px; }
+  }
 
   /* ---------- Submit ---------- */
   .submitwrap { margin-top: 50px; }
@@ -1885,6 +1888,17 @@
   body.dc3 .dc-terms-card p.dc3-ref { font-size: 15px; line-height: 1.45; color: var(--dc3-soft); margin: 0; }
   body.dc3 .dc-terms-card > button#dcTermsClose { margin-top: 18px; min-height: 54px; border-radius: 14px; background: var(--dc3-hero); color: #fff; font-size: 17px; }
   .ups-keep { display: block; margin: 10px auto 0; background: none; border: 0; color: var(--text-soft); font: 600 14px var(--font); text-decoration: underline; cursor: pointer; padding: 8px; }
+  /* PREVIEW v2: tighter green box, even beige box, bigger X */
+  #expectSection h2 { margin-bottom: 14px; }
+  .ex-yes { padding: 14px 18px 11px; }
+  .ex-yes b { margin-bottom: 6px; }
+  .ex-yes .it { padding: 2.5px 0; }
+  .ex-no .it i { font-size: 15px; line-height: 1.2; font-weight: 700; }
+  @media (max-width: 480px) {
+    .ex-no { padding-left: 18px; padding-right: 12px; }
+    .ex-no .it { gap: 8px; }
+    .ex-no .ex-grid { grid-template-columns: repeat(2, minmax(max-content, 1fr)); column-gap: 8px; }
+  }
 </style>
 </head>
 <body>
@@ -2183,7 +2197,6 @@
             </div>
           </div>
         </div>
-        <p class="ex-foot" data-i18n="exFoot">Want a clean during your stay? Just message us.</p>
       </section>
 
       <section id="upsell" hidden>
@@ -2983,15 +2996,17 @@ const I18N = {
     parkingNeedQ: 'Do you need a parking space during your stay?',
     parkingNeedErr: 'Please let us know if you need a parking space.',
     exKicker: 'What to expect',
-    exTitle: 'You’re staying in a private apartment, not a hotel',
-    exGet: 'Included in your stay', exNot: 'Not included', exG4: '24/7 guest support', exN4: 'Room service', exFoot: 'Want a clean during your stay? Just message us.',
+    exTitle: 'A private apartment, not a hotel',
+    exGet: 'Included in your stay', exNot: 'Not included',
     exG1: 'Entire apartment to yourself',
     exG2: 'Fully equipped kitchen',
     exG3: 'Fresh towels & bed linen',
     exG3w: 'Fresh towels & bed linen',
+    exG4: '24/7 guest support',
     exN1: 'Hotel reception',
     exN2: 'Daily housekeeping',
     exN3: 'Luggage assistance',
+    exN4: 'Room service',
     submitAck: 'I understand — Complete check-in',
     submitComplete: 'Complete check-in', formErr: 'Please fix the highlighted fields above.',
     loadFailTitle: 'We could not load your check-in', loadFailSub: 'The connection was too slow. Your booking is fine — please try again.', loadFailBtn: 'Try again',
@@ -3278,16 +3293,18 @@ const I18N = {
     sofaQ: 'هل ترغب في تجهيز الأريكة السرير للنوم؟',
     parkingNeedQ: 'هل ستحتاج إلى موقف سيارة خلال إقامتك؟',
     parkingNeedErr: 'يرجى إخبارنا إن كنت بحاجة إلى موقف سيارة.',
-    exKicker: 'معلومة سريعة',
-    exTitle: 'لقد حجزت شقة بأسلوب Airbnb، وليست فندقاً',
-    exGet: 'ما تحصل عليه', exNot: 'ما لا يتوفر',
+    exKicker: 'ماذا تتوقع',
+    exTitle: 'شقة خاصة، وليست فندقاً',
+    exGet: 'مشمول في إقامتك', exNot: 'غير مشمول',
     exG1: 'الشقة بأكملها لك وحدك',
     exG2: 'مطبخ مجهز بالكامل',
-    exG3: 'المناشف والبياضات والمستلزمات جاهزة',
-    exG3w: 'المناشف والبياضات والمستلزمات جاهزة',
-    exN1: 'مكتب استقبال أو خدمة الغرف',
+    exG3: 'مناشف وبياضات أسرّة نظيفة',
+    exG3w: 'مناشف وبياضات أسرّة نظيفة',
+    exG4: 'دعم الضيوف على مدار الساعة',
+    exN1: 'استقبال فندقي',
     exN2: 'تنظيف يومي',
     exN3: 'المساعدة في حمل الأمتعة',
+    exN4: 'خدمة الغرف',
     submitAck: 'أفهم — إتمام تسجيل الوصول',
     submitComplete: 'إتمام تسجيل الوصول', formErr: 'يرجى تصحيح الحقول المميزة أعلاه.',
     loadFailTitle: 'تعذّر تحميل تسجيل الوصول', loadFailSub: 'الاتصال بطيء جدًا. حجزك سليم — يُرجى المحاولة مرة أخرى.', loadFailBtn: 'حاول مرة أخرى',
