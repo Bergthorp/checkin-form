@@ -1758,8 +1758,29 @@
   body.dc3 .dc-tbl .dc-th.yes { font-weight: 700 !important; color: var(--dc3-teal) !important; }
   body.dc3 .dc-tbl svg { flex: none; width: 22px; height: 22px; color: var(--dc3-teal); }
   /* PREVIEW ?dcp=1 (2026-12-18, owner's picture): "Also covered" + three photos under the cost table. */
-  .dcp-also { margin: 18px 0 4px; }
-  .dcp-also h3 { margin: 0 2px 11px; font-size: 21px; font-weight: 800; letter-spacing: -.4px; line-height: 1.2; color: var(--dc3-ink); }
+  body.dcp .dc3-hero { background: none; border-radius: 0; padding: 0 2px; margin-bottom: 14px; color: var(--dc3-ink); }
+  body.dcp .dc-card .dc3-hero h1 { color: var(--dc3-ink); font-size: 27px; gap: 10px; margin-bottom: 6px; }
+  body.dcp .dc3-hero h1 svg { color: #a8702f; width: 32px; height: 32px; }
+  body.dcp .dc3-hero .dc-sub, body.dcp .dc3-hero .dc-sub b, body.dcp .dc3-hero .dc-sub b.dc3-gold { color: var(--dc3-ink); }
+  body.dcp .dc3-hero .dc-sub { font-size: 16px; line-height: 1.4; }
+  body.dcp .dc-box { border-radius: 10px; border-color: #cfd6d3; }
+  body.dcp .dc-tbl { grid-template-columns: minmax(0, 1fr) auto 78px; }
+  body.dcp .dc-tbl > span { min-height: 42px; padding-block: 8px; font-size: 14.5px; }
+  body.dcp .dc-tbl > span:nth-child(-n+3) { min-height: 40px; background: #f5f3ef; }
+  body.dcp .dc-tbl > span:nth-child(3n+1) { padding-inline: 10px 4px; gap: 8px; white-space: nowrap; font-size: clamp(12.5px, 3.75vw, 14.5px); }
+  body.dcp .dc-tbl > span:nth-child(3n+2) { border-inline-start: 1px solid var(--dc3-line); padding-inline: 7px; color: var(--dc3-ink); }
+  body.dcp .dc-tbl > span:nth-child(3n) { border-inline-start: 1px solid var(--dc3-line); color: var(--dc3-ink); font-size: 15px; }
+  body.dcp .dc-tbl > span:nth-child(3) { background: #dcefe2; }
+  @media (max-width: 359px) { body.dcp .dc-tbl > span:nth-child(3n+1) { white-space: normal; } body.dcp .dc-tbl > span:nth-child(3n+2) { padding-inline: 5px; } }
+  body.dcp .dc-tbl .dc-th, body.dcp .dc-tbl .dc-th.yes { font-size: 13px !important; font-weight: 700 !important; color: var(--dc3-ink) !important; }
+  body.dcp .dc-tbl svg { width: 21px; height: 21px; color: var(--dc3-ink); }
+  body.dcp .dc3-terms { margin-top: 14px; padding: 13px 4px; border-top: 1px solid var(--dc3-line); color: var(--dc3-ink); font-size: 16px; }
+  body.dcp .dc3-fee { margin: 12px 0 12px; }
+  body.dcp .dc3-fee span { font-size: 16.5px; }
+  body.dcp .dc3-fee b { font-size: 23px; letter-spacing: -.3px; color: var(--dc3-ink); }
+  body.dcp.dc3 .dc-skip { margin-top: 14px; font-weight: 500; color: var(--dc3-ink); text-decoration-thickness: 1px; }
+  .dcp-also { margin: 16px 0 0; }
+  .dcp-also h3 { margin: 0 2px 10px; font-size: 22px; font-weight: 800; letter-spacing: -.4px; line-height: 1.2; color: var(--dc3-ink); }
   .dcp-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .dcp-t { margin: 0; text-align: center; }
   .dcp-t img { display: block; width: 100%; height: auto; aspect-ratio: 10 / 9; object-fit: cover; border-radius: 12px; background: #eef3f1; }
@@ -2935,7 +2956,7 @@ const I18N = {
     dcExCard: 'Lost access card', dcEx1: 'Broken TV, window or mirror', dcEx2: 'Damaged table, lamp or chair', dcEx3: 'Stained towels or bed linen',
     dcWith: 'Covered up to {limit}',   // owner 2026-12-12: slim, nothing else on this line
     dc3Title: 'Protect your stay', dc3Sub: 'Up to <b>{limit}</b> in accidental damage cover.', dc3ExH: 'Example costs',
-    dcpAlso: 'Also covered', dcpT1: 'Stained sheets', dcpT2: 'Cracked mirror', dcpT3: 'Scratched floor',
+    dcpAlso: 'Also covered', dcpHero: 'Cover accidental damage up to <b>{limit}</b> for <span class="dc3-nw"><b>{price}.</b></span>', dcpT1: 'Stained sheets', dcpT2: 'Cracked mirror', dcpT3: 'Scratched floor',
     dc3ExCard: 'Lost access card', dc3ExLamp: 'Damaged lamp', dc3ExTv: 'Broken TV', dc3Terms: 'What’s covered and excluded?',
     dc3Fee: 'One-time payment', dc3Skip: 'Continue without cover', dc3SkipSub: 'You’ll be responsible for any damage you cause.',
     dc3Hero: 'Accidental damage covered up to <span class="dc3-nw"><b>{limit}</b>&nbsp; for&nbsp; <b class="dc3-gold">{price}.</b></span>', dc3GotIt: 'Got it',
@@ -3231,7 +3252,7 @@ const I18N = {
     dcExCard: 'فقدان بطاقة الدخول', dcEx1: 'كسر تلفاز أو نافذة أو مرآة', dcEx2: 'تلف طاولة أو مصباح أو كرسي', dcEx3: 'بقع على المناشف أو أغطية السرير',
     dcWith: 'تغطية حتى {limit}',
     dc3Title: 'احموا إقامتكم', dc3Sub: 'تغطية للأضرار العرضية حتى <b>{limit}</b>.', dc3ExH: 'أمثلة على التكاليف',
-    dcpAlso: 'تشمل التغطية أيضاً', dcpT1: 'ملاءات ملطخة', dcpT2: 'مرآة مكسورة', dcpT3: 'أرضية مخدوشة',
+    dcpAlso: 'تشمل التغطية أيضاً', dcpHero: 'تغطية الأضرار العرضية حتى <b>{limit}</b> مقابل <span class="dc3-nw"><b>{price}</b>.</span>', dcpT1: 'ملاءات ملطخة', dcpT2: 'مرآة مكسورة', dcpT3: 'أرضية مخدوشة',
     dc3ExCard: 'فقدان بطاقة الدخول', dc3ExLamp: 'مصباح متضرر', dc3ExTv: 'تلفاز مكسور', dc3Terms: 'ما الذي تشمله التغطية وما المستثنى؟',
     dc3Fee: 'دفعة لمرة واحدة', dc3Skip: 'المتابعة بدون تغطية', dc3SkipSub: 'ستتحملون تكلفة أي ضرر تتسببون فيه.',
     dc3Hero: 'تغطية للأضرار العرضية حتى <span class="dc3-nw"><b>{limit}</b> مقابل <b class="dc3-gold">{price}</b>.</span>', dc3GotIt: 'فهمت',
@@ -8621,7 +8642,8 @@ const DC3_LABELS = ['dc3ExCard', 'dc3ExLamp', 'dc3ExTv'];
 const DCP = new URLSearchParams(location.search).get('dcp') === '1';
 try { document.body.classList.toggle('dcp', DCP); } catch (_) {}
 const DCP_TILES = [['sheets', 'dcpT1'], ['mirror', 'dcpT2'], ['floor', 'dcpT3']];
-function dcpRender() {
+function dcpRender(price, limit, c) {
+  if (!(DC.view && c.choice === 'waiver')) $('#dcSub').innerHTML = t('dcpHero', { limit, price });
   let el = $('#dcpAlso');
   if (!el) {   // built once, so the photos are not loaded again on every redraw
     el = document.createElement('div'); el.className = 'dcp-also'; el.id = 'dcpAlso';
@@ -8793,7 +8815,7 @@ function dcRender() {
     $('#dcSkip').classList.remove('dc-decline'); $('#dcSkip').textContent = t('dcBackInfo');
   }
   if (DC3) dc3Render(price, limit, c);
-  if (DCP) dcpRender();
+  if (DCP) dcpRender(price, limit, c);
 }
 function dc3Render(price, limit, c) {
   const paid = DC.view && c.choice === 'waiver';
