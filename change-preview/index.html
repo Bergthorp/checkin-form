@@ -9286,36 +9286,66 @@ if (MOVE) {
   draw();
 })();
 </script>
-<!-- ═══ CHANGE MY STAY — PREVIEW ONLY (2026-12-18). Sample data, nothing saved, nothing charged. ═══ -->
+<!-- ═══ MANAGE BOOKING — PREVIEW ONLY (2026-12-18). Sample data, nothing saved, nothing charged. ═══ -->
 <style>
-  .cs-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 18px; margin: 0 0 22px; border-bottom: 1px solid #e8ebec; }
-  .cs-row .cs-l { min-width: 0; }
-  .cs-row .cs-k { font-size: 12.5px; color: var(--text-soft); }
-  .cs-row .cs-v { font-size: 15.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cs-row .cs-v.ok { color: #23794a; }
-  .cs-btn { flex: none; font: 600 13px var(--font); color: #5f6a66; background: #fff; border: 1px solid var(--border); border-radius: 99px; padding: 5px 12px; cursor: pointer; }
-  .cs-row.in-instr { padding: 12px 0 0; margin: 12px 0 0; border-bottom: 0; border-top: 1px solid #e8ebec; }
-
-
-  .cs-stay { position: relative; overflow: hidden; background: #e9f3ee; border: 1px solid #cfe3da; border-radius: 18px; padding: 20px 20px 20px; margin: 0 0 16px; }
+  /* The "Your stay" card above the form (page 1) and the quiet row in the Check-in block (instructions page). */
+  .cs-stay { position: relative; overflow: hidden; background: #e9f3ee; border: 1px solid #cfe3da; border-radius: 18px; padding: 20px; margin: 0 0 16px; }
   .cs-stay[hidden] { display: none; }
   .cs-stay .cs-eyebrow { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .16em; color: var(--teal); }
   .cs-stay h3 { position: relative; z-index: 1; font-size: 21px; line-height: 1.25; font-weight: 700; letter-spacing: -.3px; color: var(--teal); margin: 10px 0 3px; }
   .cs-stay .cs-meta { position: relative; z-index: 1; font-size: 14.5px; color: var(--text-soft); }
   .cs-stay .cs-meta.ok { color: #23794a; font-weight: 600; }
-  .cs-manage { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; background: #fff; border: 1px solid #b9d3c8; border-radius: 10px; padding: 10px 16px; font: 600 15px var(--font); color: var(--teal); cursor: pointer; }
+  .cs-manage { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; background: #fff; border: 1px solid #b9d3c8; border-radius: 10px; padding: 10px 16px; font: 600 15px var(--font); color: var(--teal); cursor: pointer; text-decoration: none; }
   .cs-art { position: absolute; right: 0; bottom: 0; width: 46%; max-width: 250px; height: auto; pointer-events: none; }
   @media (max-width: 480px) { .cs-art { width: 150px; } }
-  .cs-sheet { position: fixed; inset: 0; z-index: 9000; background: #fff; display: flex; flex-direction: column; font-family: var(--font); color: var(--text); }
-  .cs-sheet[hidden] { display: none; }
-  .cs-head { flex: none; padding: 14px 18px 10px; border-bottom: 1px solid #eceff0; }
-  .cs-top { display: flex; align-items: center; justify-content: space-between; }
-  .cs-top h2 { font-size: 19px; font-weight: 700; color: var(--teal); }
-  .cs-x { width: 36px; height: 36px; border-radius: 50%; border: 0; background: #f1f3f3; font-size: 18px; color: #444; cursor: pointer; }
-  .cs-sub { font-size: 13.5px; color: var(--text-soft); margin-top: 2px; }
-  .cs-dow { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 10px; font-size: 11.5px; color: var(--text-soft); text-align: center; }
-  .cs-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 18px 20px; }
-  .cs-month { font-size: 15px; font-weight: 700; margin: 18px 0 8px; }
+  .cs-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0 0; margin: 12px 0 0; border-top: 1px solid #e8ebec; }
+  .cs-row .cs-l { min-width: 0; }
+  .cs-row .cs-k { font-size: 12.5px; color: var(--text-soft); }
+  .cs-row .cs-v { font-size: 15.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cs-row .cs-v.ok { color: #23794a; }
+  .cs-btn { flex: none; font: 600 13px var(--font); color: #5f6a66; background: #fff; border: 1px solid var(--border); border-radius: 99px; padding: 5px 12px; cursor: pointer; text-decoration: none; }
+  .cs-off { opacity: .45; pointer-events: none; }
+
+  /* The sheet: slides up on phones, a centred card on wide screens. */
+  .mb-back { position: fixed; inset: 0; z-index: 9000; background: rgba(18, 32, 29, .46); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); display: flex; align-items: flex-end; justify-content: center; }
+  .mb-back[hidden] { display: none; }
+  .mb { width: 100%; max-width: 540px; max-height: 94vh; max-height: 94dvh; background: #fff; border-radius: 22px 22px 0 0; display: flex; flex-direction: column; box-shadow: 0 -10px 40px rgba(0, 0, 0, .18); font-family: var(--font); color: var(--text); animation: mbUp .2s ease-out; }
+  .mb.tall { height: 94vh; height: 94dvh; }
+  @keyframes mbUp { from { transform: translateY(26px); } to { transform: none; } }
+  @media (min-width: 640px) { .mb-back { align-items: center; padding: 24px; } .mb { border-radius: 22px; max-height: 88vh; } .mb.tall { height: 88vh; } }
+  .mb-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 18px 20px 6px; }
+  .mb-head h2 { flex: 1; font-size: 21px; font-weight: 700; letter-spacing: -.3px; color: var(--teal); }
+  .mb-x, .mb-bk { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid #dfe5e3; background: #fff; color: var(--teal); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .mb-bk { margin-left: -8px; border-color: transparent; }
+  .mb-bk[hidden] { display: none; }
+  .mb-top { flex: none; padding: 0 20px; }
+  .mb-sub { font-size: 14.5px; color: var(--text-soft); }
+  .mb-stay b { display: block; font-size: 16px; font-weight: 600; color: var(--teal); }
+  .mb-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 20px 18px; }
+  .mb-foot { flex: none; padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid #e8ecea; }
+  .mb-foot:empty { display: none; }
+
+  .mb-opt { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid #e8ecea; padding: 14px 0; font-family: inherit; cursor: pointer; color: inherit; }
+  .mb-opt .ic { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--mint); color: var(--teal); display: flex; align-items: center; justify-content: center; }
+  .mb-opt .tx { flex: 1; min-width: 0; }
+  .mb-opt .t { display: block; font-size: 16px; font-weight: 600; color: var(--teal); }
+  .mb-opt .s { display: block; font-size: 13.5px; color: var(--text-soft); }
+  .mb-opt .ch { flex: none; color: #a9b3b0; }
+  .mb-opt[disabled] { opacity: .45; cursor: default; }
+  .mb-cancel { display: block; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid #e8ecea; padding: 16px 0 2px; font: 600 15px var(--font); color: #b5452f; cursor: pointer; }
+  .mb-note { font-size: 13.5px; color: var(--text-soft); margin-top: 12px; line-height: 1.5; }
+  .mb-warn { font-size: 14.5px; font-weight: 600; margin-top: 10px; }
+  .mb-h { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--text-soft); text-transform: uppercase; margin: 20px 0 0; }
+
+  .mb-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .mb-date { text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-family: inherit; cursor: pointer; color: inherit; }
+  .mb-date .k { display: block; font-size: 12px; color: var(--text-soft); }
+  .mb-date .v { display: block; font-size: 15.5px; font-weight: 600; color: var(--text); }
+  .mb-date .v.ph { color: #a9b0b3; font-weight: 500; }
+  .mb-date.on { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal) inset; }
+
+  .cs-dow { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 12px; padding-bottom: 6px; font-size: 11.5px; color: var(--text-soft); text-align: center; border-bottom: 1px solid #eceff0; }
+  .cs-month { font-size: 15px; font-weight: 700; margin: 16px 0 8px; }
   .cs-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 3px; }
   .cs-d { position: relative; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; border: 0; background: none; color: var(--text); cursor: pointer; padding: 0; font-family: inherit; }
   .cs-d.off { color: #c3c8cb; cursor: default; }
@@ -9326,53 +9356,67 @@ if (MOVE) {
   .cs-d.a { border-radius: 22px 0 0 22px; } .cs-d.b { border-radius: 0 22px 22px 0; }
   .cs-d.a.solo { border-radius: 22px; }
   .cs-d.a.cur::after, .cs-d.b.cur::after { background: #fff; }
-  .cs-key { display: flex; gap: 16px; font-size: 12px; color: var(--text-soft); margin-top: 16px; }
-  .cs-key i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--teal-line); margin-right: 5px; vertical-align: middle; }
-  .cs-cancel { display: block; margin: 26px auto 6px; background: none; border: 0; font: 500 13.5px var(--font); color: var(--text-soft); text-decoration: underline; cursor: pointer; }
+  .mb-hint { font-size: 14.5px; color: var(--text-soft); text-align: center; }
+  .mb-key { display: flex; justify-content: center; gap: 16px; font-size: 12px; color: var(--text-soft); margin-top: 6px; }
+  .mb-key i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--teal-line); margin-right: 5px; vertical-align: middle; }
 
-  .cs-foot { flex: none; border-top: 1px solid #e3e7e8; padding: 13px 18px calc(14px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -6px 18px rgba(0,0,0,.05); }
-  .cs-hint { font-size: 14.5px; color: var(--text-soft); text-align: center; padding: 6px 0; }
-  .cs-sum { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-  .cs-sum b { font-size: 16px; }
-  .cs-sum span { font-size: 13.5px; color: var(--text-soft); white-space: nowrap; }
-  .cs-diff { font-size: 14.5px; margin: 3px 0 11px; }
-  .cs-diff.more b { color: var(--text); } .cs-diff.less b, .cs-diff.same b { color: #23794a; }
-  .cs-go { width: 100%; border: 0; border-radius: 10px; padding: 14px; font: 600 16px var(--font); background: var(--teal); color: #fff; cursor: pointer; }
-  .cs-go[disabled] { opacity: .6; }
-  .cs-apple { width: 100%; background: #000; color: #fff; border: 0; border-radius: 8px; padding: 13px; font: 500 17px -apple-system, BlinkMacSystemFont, var(--font); letter-spacing: -.2px; cursor: pointer; }
-  .cs-card { display: block; margin: 9px auto 0; background: none; border: 0; font: 500 13.5px var(--font); color: var(--text-soft); text-decoration: underline; cursor: pointer; }
-  .cs-warn { font-size: 14.5px; font-weight: 600; margin-bottom: 9px; }
-  .cs-alt { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 7px; font-family: inherit; cursor: pointer; }
-  .cs-alt.on { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal) inset; background: #f3faf7; }
-  .cs-alt .n { font-size: 14.5px; font-weight: 600; color: var(--text); } .cs-alt .s { font-size: 12.5px; color: var(--text-soft); }
-  .cs-alt .p { font-size: 13.5px; font-weight: 600; white-space: nowrap; color: var(--text); }
+  .mb-box { background: #f4f7f5; border-radius: 14px; padding: 6px 16px; margin-top: 14px; }
+  .mb-box .r { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; font-size: 15px; }
+  .mb-box .r b { font-weight: 600; white-space: nowrap; }
+  .mb-box .r.tot { border-top: 1px solid #dde4e1; margin-top: 4px; padding-top: 13px; font-size: 16px; font-weight: 600; }
+  .mb-box .r.tot.ok { color: #23794a; }
 
-  .cs-mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 28px; }
-  .cs-mid[hidden] { display: none; }
-  .cs-tick { width: 84px; height: 84px; border-radius: 50%; background: var(--mint); color: var(--teal); font-size: 40px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
-  .cs-mid h3 { font-size: 22px; color: var(--teal); margin-bottom: 8px; }
-  .cs-mid p { font-size: 15px; color: var(--text-soft); margin-bottom: 6px; }
-  .cs-mid .cs-new { font-size: 17px; font-weight: 600; color: var(--text); margin: 6px 0 10px; }
-  .cs-mid .cs-go { margin-top: 22px; max-width: 320px; }
-  .cs-mid .cs-quiet { margin-top: 12px; background: none; border: 0; font: 500 14px var(--font); color: var(--text-soft); text-decoration: underline; cursor: pointer; }
+  .mb-apt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-top: 10px; font-family: inherit; cursor: pointer; color: inherit; }
+  .mb-apt img { flex: none; width: 92px; height: 76px; border-radius: 10px; object-fit: cover; background: #e6ecea; }
+  .mb-apt .tx { flex: 1; min-width: 0; }
+  .mb-apt .n { display: block; font-size: 15.5px; font-weight: 600; color: var(--text); }
+  .mb-apt .s { display: block; font-size: 13px; color: var(--text-soft); }
+  .mb-apt .p { display: block; font-size: 14px; font-weight: 600; margin-top: 3px; }
+  .mb-apt .p.less { color: #23794a; }
+  .mb-apt .ch { flex: none; color: #a9b3b0; }
+
+  .mb-step { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid #e8ecea; }
+  .mb-step:first-child { border-top: 0; }
+  .mb-step .t { display: block; font-size: 16px; font-weight: 600; }
+  .mb-step .s { display: block; font-size: 13.5px; color: var(--text-soft); }
+  .mb-pm { flex: none; display: flex; align-items: center; gap: 12px; }
+  .mb-pm button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: #fff; font: 400 21px var(--font); line-height: 1; color: var(--teal); cursor: pointer; padding: 0; }
+  .mb-pm button[disabled] { opacity: .35; cursor: default; }
+  .mb-pm b { min-width: 18px; text-align: center; font-size: 17px; }
+
+  .mb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .mb-chip { border: 1px solid var(--border); background: #fff; border-radius: 99px; padding: 7px 13px; font: 500 13.5px var(--font); color: var(--text); cursor: pointer; }
+  .mb-chip.on { border-color: var(--teal); background: var(--mint); color: var(--teal); font-weight: 600; }
+
+  .mb-go, .mb-red { width: 100%; border: 0; border-radius: 10px; padding: 14px; font: 600 16px var(--font); background: var(--teal); color: #fff; cursor: pointer; }
+  .mb-red { background: #b5452f; }
+  .mb-apple { width: 100%; background: #000; color: #fff; border: 0; border-radius: 8px; padding: 13px; font: 500 17px -apple-system, BlinkMacSystemFont, var(--font); letter-spacing: -.2px; cursor: pointer; }
+  .mb-foot button[disabled] { opacity: .6; }
+  .mb-link { display: block; margin: 10px auto 0; background: none; border: 0; font: 500 14px var(--font); color: var(--teal); text-decoration: underline; cursor: pointer; }
+  .mb-mid { text-align: center; padding: 26px 8px 10px; }
+  .mb-tick { width: 78px; height: 78px; border-radius: 50%; background: var(--mint); color: var(--teal); font-size: 38px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+  .mb-mid h3 { font-size: 21px; color: var(--teal); margin-bottom: 8px; }
+  .mb-mid p { font-size: 15px; color: var(--text-soft); margin-bottom: 5px; }
+  .mb-mid .big { font-size: 16.5px; font-weight: 600; color: var(--text); }
 </style>
 
-<div class="cs-sheet" id="csSheet" hidden role="dialog" aria-modal="true" aria-labelledby="csTitle">
-  <div id="csPick" style="display:flex;flex-direction:column;flex:1;min-height:0">
-    <div class="cs-head">
-      <div class="cs-top"><h2 id="csTitle">Change your dates</h2><button type="button" class="cs-x" id="csClose" aria-label="Close">✕</button></div>
-      <div class="cs-sub" id="csSub"></div>
-      <div class="cs-dow"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+<div class="mb-back" id="mbBack" hidden>
+  <div class="mb" id="mb" role="dialog" aria-modal="true" aria-labelledby="mbTitle">
+    <div class="mb-head">
+      <button type="button" class="mb-bk" id="mbBk" aria-label="Back" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="mbTitle"></h2>
+      <button type="button" class="mb-x" id="mbX" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <div class="cs-body" id="csBody"></div>
-    <div class="cs-foot" id="csFoot"></div>
+    <div class="mb-top" id="mbTop"></div>
+    <div class="mb-body" id="mbBody"></div>
+    <div class="mb-foot" id="mbFoot"></div>
   </div>
-  <div class="cs-mid" id="csDone" hidden></div>
 </div>
 
 <script>
 (function () {
   if (typeof CHECKIN === 'undefined' || typeof DEMO_PREVIEW === 'undefined' || !DEMO_PREVIEW) return;
+  var QS = new URLSearchParams(location.search);
   var DAY = 86400000;
   var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   var D = function (s) { var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
@@ -9381,29 +9425,48 @@ if (MOVE) {
   var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var MOL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var fmt = function (s) { var d = D(s); return WD[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()]; };
-  var range = function (a, b) { var n = nightsBetween(a, b); return fmt(a) + ' – ' + fmt(b) + ' · ' + n + (n === 1 ? ' night' : ' nights'); };
+  var nightsTxt = function (n) { return n + (n === 1 ? ' night' : ' nights'); };
+  /* "19–24 Dec 2026" / "30 Dec – 2 Jan 2027" */
+  var span = function (a, b) { var x = D(a), y = D(b); return (x.getMonth() === y.getMonth() ? x.getDate() + '–' + y.getDate() + ' ' + MO[y.getMonth()] : x.getDate() + ' ' + MO[x.getMonth()] + ' – ' + y.getDate() + ' ' + MO[y.getMonth()]) + ' ' + y.getFullYear(); };
   var money = function (n) { return 'AED ' + Math.round(n).toLocaleString('en-US'); };
-  var today = iso(new Date());
-
-  /* ── Sample data (the real build reads the calendar + prices of the guest's own flat) ── */
-  var FLAT = 'Water’s Edge · 1 bedroom';
-  var TAKEN = {}; [26, 27, 28, 34, 41, 42, 43, 44, 60, 61, 62, 63, 64, 65, 66, 80, 81].forEach(function (n) { TAKEN[add(today, n)] = 1; });
-  var nightly = function (s) { var d = D(s), md = (d.getMonth() + 1) * 100 + d.getDate(); if (md >= 1224 || md <= 102) return 990; return (d.getDay() === 5 || d.getDay() === 6) ? 740 : 590; };
-  var ALTS = [
-    { id: 'canal', name: '1 bedroom · canal view', sub: 'Same building', plus: 60 },
-    { id: 'two', name: '2 bedrooms', sub: 'Building next door', plus: 220 }
-  ];
-  var total = function (a, b, plus) { var t = 0; for (var s = a; s < b; s = add(s, 1)) t += nightly(s) + (plus || 0); return t; };
-
-  var cur = { a: CHECKIN.checkinDate, b: CHECKIN.checkoutDate };
-  var paid = total(cur.a, cur.b, 0);
-  var firstDay = add(today, 1);                      // new arrival: tomorrow at the earliest
-  var st = { a: null, b: null, alt: null, changed: false };
   var $id = function (x) { return document.getElementById(x); };
+  var today = iso(new Date()), firstDay = add(today, 1);   // a new arrival is tomorrow at the earliest
 
-  /* ── The quiet row: page 1 (top of the form) and the instructions page (Check-in block) ── */
-  var PEN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
-  var CAL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 15h3M13.5 15h3"/></svg>';
+  /* ── Sample data. The real build reads calendars + prices from the website and the booking from Hostaway. ── */
+  var P = 'https://dk-photos.bergthorp.workers.dev/600/';
+  var APTS = [
+    { id: 'own', name: '1 bedroom', building: 'Water’s Edge – Building 10', sleeps: 4, plus: 0, img: P + '84963-391914-5qAxzSd-HHtEU6cbackBI1Drb9-sriZp7Zr0O54MSp0-6a1e910aa5b9f.webp', off: [26, 27, 28, 34, 41, 42, 43, 44, 60, 61, 62, 63, 64, 65, 66, 80, 81] },
+    { id: 'canal', name: '1 bedroom · canal view', building: 'Water’s Edge – Building 9', sleeps: 4, plus: 49, img: 'https://checkin.desertkey.ae/form/img/view-912/balcony.jpg', off: [35, 36, 37, 50, 51, 52] },
+    { id: 'two', name: '2 bedrooms', building: 'Water’s Edge – Building 8', sleeps: 6, plus: 180, img: P + '84963-332661-a1ZfV--uhutZx8Z7pTQVR66Sx3nPGRpwxB3ocS91uP2Y-6a1af06998a48.webp', off: [30, 31, 32, 45, 46] },
+    { id: 'luxe', name: '2 bedrooms · Luxe Oasis', building: 'Water’s Edge – Building 4', sleeps: 6, plus: 240, img: P + '84963-418182-Yi1eEXHJqDi-Cnv3KqCCxZ-z30--6m157edWgWa04--gc-698ad89bb48e9.webp', off: [20, 21, 27, 28, 29] },
+    { id: 'three', name: '3 bedrooms + maid’s room', building: 'Water’s Edge – Building 1', sleeps: 8, plus: 520, img: P + '84963-355388-FyEFLtlHluRUsIK989kPzCXDekTW7BL5ClmFAzfWndU-6a1ae83199b92.webp', off: [24, 25, 26, 58, 59] }
+  ];
+  APTS.forEach(function (x) { x.taken = {}; x.off.forEach(function (n) { x.taken[add(today, n)] = 1; }); });
+  var nightly = function (s) { var d = D(s), md = (d.getMonth() + 1) * 100 + d.getDate(); if (md >= 1224 || md <= 102) return 990; return (d.getDay() === 5 || d.getDay() === 6) ? 740 : 590; };
+  var price = function (apt, a, b) { var t = 0; for (var s = a; s < b; s = add(s, 1)) t += nightly(s) + apt.plus; return t; };
+  var free = function (apt, a, b) { for (var s = a; s < b; s = add(s, 1)) if (apt.taken[s]) return false; return true; };
+  var FEE_ON = QS.get('fee') !== '0';                       // card fee kept on a cancellation (owner's idea, 2026-12-18)
+  var cardFee = function (paid) { return FEE_ON ? Math.round(paid * 0.029 + 1) : 0; };
+
+  /* ?late=1 shows the page after the free-change deadline (arrival today). */
+
+  var cur = { a: null, b: null, apt: APTS[0], guests: 2, paid: 0, changed: false, cancelled: false, refund: 0 };
+  function adopt() { if (cur.a || !CHECKIN.checkinDate) return; if (QS.get('late') === '1') { CHECKIN.checkinDate = today; CHECKIN.checkoutDate = add(today, 3); CHECKIN.nights = 3; } cur.a = CHECKIN.checkinDate; cur.b = CHECKIN.checkoutDate; cur.paid = price(cur.apt, cur.a, cur.b); }
+  adopt();
+  /* Free changes + free cancellation end at 1 PM the day before arrival (26 h before the 3 PM check-in). */
+  function deadlineTxt() { return '1 PM, ' + fmt(add(cur.a, -1)); }
+  function locked() { var d = D(add(cur.a, -1)); d.setHours(13, 0, 0, 0); return Date.now() > d.getTime(); }
+  function stayLine(a, b) { return span(a, b) + ' · ' + nightsTxt(nightsBetween(a, b)) + ' · ' + cur.guests + ' guests'; }
+
+  var I = {
+    cal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 15h3M13.5 15h3"/></svg>',
+    home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4Z"/></svg>',
+    clock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    ch: '<svg class="ch" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    pen: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'
+  };
+  var CALS = I.cal.replace(/width="22" height="22"/, 'width="17" height="17"');
+  var APPLE = '<svg viewBox="0 0 170 170" width="17" height="17" fill="currentColor" aria-hidden="true" style="margin:0 1px 3px 5px;vertical-align:middle"><path d="M150.4 130.3c-2.4 5.5-5.2 10.6-8.4 15.2-4.4 6.4-8.1 10.8-10.9 13.2-4.3 4-8.9 6-13.9 6.1-3.6 0-7.9-1-12.9-3.1-5-2-9.6-3.1-13.8-3.1-4.4 0-9.1 1-14.2 3.1-5 2.1-9.1 3.1-12.2 3.3-4.8.2-9.5-1.9-14.2-6.3-3-2.6-6.8-7.1-11.3-13.5-4.8-6.8-8.8-14.7-11.9-23.7C23.4 111.6 21.7 102 21.7 92.8c0-10.6 2.3-19.7 6.8-27.4 3.6-6.1 8.4-10.9 14.4-14.4 6-3.5 12.5-5.3 19.5-5.4 3.8 0 8.8 1.2 15.1 3.5 6.2 2.3 10.2 3.5 12 3.5 1.3 0 5.8-1.4 13.4-4.1 7.2-2.6 13.2-3.6 18.2-3.2 13.4 1.1 23.5 6.4 30.2 15.9-12 7.3-17.9 17.4-17.8 30.5.1 10.2 3.8 18.6 11 25.3 3.3 3.1 6.9 5.5 11 7.2-.9 2.6-1.8 5-2.8 7.4zM119.1 7.2c0 8-2.9 15.5-8.7 22.4-7 8.2-15.5 12.9-24.7 12.2-.1-1-.2-2-.2-3.1 0-7.7 3.3-15.9 9.3-22.6 3-3.4 6.7-6.3 11.3-8.6 4.6-2.2 8.9-3.5 13-3.7.1 1.1.2 2.2.2 3.4z"/></svg>';
   var ART = '<svg class="cs-art" viewBox="0 0 250 150" aria-hidden="true">'
     + '<circle cx="170" cy="52" r="38" fill="#efdba9"/>'
     + '<path d="M70 44q6-7 11 0q5-7 11 0M104 28q7-8 13 0q6-8 13 0" fill="none" stroke="#4f8273" stroke-width="2" stroke-linecap="round"/>'
@@ -9416,144 +9479,241 @@ if (MOVE) {
     + '<path d="M190 128q-3-34 4-56" fill="none" stroke="#3f7d6c" stroke-width="6" stroke-linecap="round"/>'
     + '<path d="M194 72q-22-14-38 2q20-6 38-2ZM194 72q-10-24-32-20q20 4 32 20ZM194 72q8-24 32-18q-22 2-32 18ZM194 72q24-12 40 6q-20-8-40-6ZM194 72q18 4 22 24q-10-16-22-24Z" fill="#3f7d6c"/>'
     + '</svg>';
-  function nightsTxt(n) { return n + (n === 1 ? ' night' : ' nights'); }
-  /* "19–24 Dec 2026" / "30 Dec – 2 Jan 2027" */
-  function span(a, b) { var x = D(a), y = D(b); return (x.getMonth() === y.getMonth() ? x.getDate() + '–' + y.getDate() + ' ' + MO[y.getMonth()] : x.getDate() + ' ' + MO[x.getMonth()] + ' – ' + y.getDate() + ' ' + MO[y.getMonth()]) + ' ' + y.getFullYear(); }
-  function metaTxt() { return (st.changed ? '✓ ' : '') + span(cur.a, cur.b) + ' · ' + nightsTxt(nightsBetween(cur.a, cur.b)) + ' · 2 guests'; }
+
+  /* ── On the page: the card (page 1) and the row (instructions page) ── */
   function cardHtml() {
-    return ART + '<div class="cs-eyebrow">' + CAL + 'YOUR STAY</div><h3>' + ((CHECKIN.access && CHECKIN.access.building) || 'Your apartment') + '</h3>'
-      + '<div class="cs-meta' + (st.changed ? ' ok' : '') + '">' + metaTxt() + '</div>'
-      + '<button type="button" class="cs-manage" data-cs-open>' + PEN + 'Manage booking</button>';
+    var meta = cur.cancelled ? 'Cancelled · ' + money(cur.refund) + ' refund on its way' : (cur.changed ? '✓ ' : '') + stayLine(cur.a, cur.b);
+    return ART + '<div class="cs-eyebrow">' + CALS + 'YOUR STAY</div><h3>' + cur.apt.building + '</h3>'
+      + '<div class="cs-meta' + (cur.changed && !cur.cancelled ? ' ok' : '') + '">' + meta + '</div>'
+      + (cur.cancelled ? '<a class="cs-manage" href="https://www.desertkey.ae/?ref=checkin">Book a new stay</a>'
+        : '<button type="button" class="cs-manage" data-cs-open>' + I.pen + 'Manage booking</button>');
   }
   function rowHtml() {
-    var n = nightsBetween(cur.a, cur.b);
-    return '<div class="cs-l"><div class="cs-k">Your stay · ' + nightsTxt(n) + '</div><div class="cs-v' + (st.changed ? ' ok' : '') + '">' + (st.changed ? '✓ ' : '') + fmt(cur.a) + ' – ' + fmt(cur.b) + '</div></div>'
-      + '<button type="button" class="cs-btn" data-cs-open>Manage booking</button>';
+    return '<div class="cs-l"><div class="cs-k">Your stay · ' + (cur.cancelled ? 'cancelled' : nightsTxt(nightsBetween(cur.a, cur.b))) + '</div><div class="cs-v' + (cur.changed && !cur.cancelled ? ' ok' : '') + '">' + (cur.changed && !cur.cancelled ? '✓ ' : '') + fmt(cur.a) + ' – ' + fmt(cur.b) + '</div></div>'
+      + (cur.cancelled ? '<a class="cs-btn" href="https://www.desertkey.ae/?ref=checkin">Book a new stay</a>' : '<button type="button" class="cs-btn" data-cs-open>Manage booking</button>');
   }
   function placeRows() {
     document.querySelectorAll('.cs-row, .cs-stay').forEach(function (r) { r.remove(); });
     var fv = $id('formView');
-    if (fv) { var c = document.createElement('div'); c.className = 'cs-stay'; c.id = 'csCard'; c.innerHTML = cardHtml(); c.hidden = fv.hidden || !fv.offsetHeight; fv.parentNode.insertBefore(c, fv); }
+    if (fv) { var c = document.createElement('div'); c.className = 'cs-stay'; c.id = 'csCard'; c.innerHTML = cardHtml(); c.hidden = fv.hidden || !fv.offsetHeight; fv.parentNode.insertBefore(c, fv); fv.classList.toggle('cs-off', cur.cancelled); }
     var ai = $id('aiSect');
-    if (ai) { var r2 = document.createElement('div'); r2.className = 'cs-row in-instr'; r2.innerHTML = rowHtml(); ai.appendChild(r2); }
+    if (ai) { var r = document.createElement('div'); r.className = 'cs-row'; r.innerHTML = rowHtml(); ai.appendChild(r); }
   }
-  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-cs-open]')) { e.preventDefault(); open(); } });
-
-  /* ── Calendar ── */
-  function draw() {
-    var h = '', m0 = D(firstDay); m0.setDate(1);
-    for (var k = 0; k < 7; k++) {
-      var m = new Date(m0.getFullYear(), m0.getMonth() + k, 1), days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
-      h += '<div class="cs-month">' + MOL[m.getMonth()] + ' ' + m.getFullYear() + '</div><div class="cs-grid">';
-      for (var i = 0, lead = (m.getDay() + 6) % 7; i < lead; i++) h += '<span></span>';
-      for (var d = 1; d <= days; d++) {
-        var s = iso(new Date(m.getFullYear(), m.getMonth(), d)), c = 'cs-d';
-        var isOut = st.a && !st.b && s > st.a;                         // picking the check-out day
-        if (s < firstDay) c += ' off';
-        else if (TAKEN[s] && !isOut) c += ' taken';
-        if (s >= cur.a && s < cur.b) c += ' cur';
-        if (st.a && s === st.a) c += ' a' + (st.b ? '' : ' solo');
-        if (st.b && s === st.b) c += ' b';
-        if (st.a && st.b && s > st.a && s < st.b) c += ' in';
-        h += '<button type="button" class="' + c + '" data-d="' + s + '"' + (s < firstDay ? ' disabled' : '') + '>' + d + '</button>';
-      }
-      h += '</div>';
-    }
-    h += '<div class="cs-key"><span><i></i>Your stay now</span><span><s>12</s> &nbsp;Taken in this apartment</span></div>'
-      + '<button type="button" class="cs-cancel" id="csCancel">Cancel my stay instead</button>';
-    var body = $id('csBody'), top = body.scrollTop; body.innerHTML = h; body.scrollTop = top;
-    foot();
-  }
-  function takenIn(a, b) { for (var s = a; s < b; s = add(s, 1)) if (TAKEN[s]) return true; return false; }
-  var APPLE = '<svg viewBox="0 0 170 170" width="17" height="17" fill="currentColor" aria-hidden="true" style="margin:0 1px 3px 5px;vertical-align:middle"><path d="M150.4 130.3c-2.4 5.5-5.2 10.6-8.4 15.2-4.4 6.4-8.1 10.8-10.9 13.2-4.3 4-8.9 6-13.9 6.1-3.6 0-7.9-1-12.9-3.1-5-2-9.6-3.1-13.8-3.1-4.4 0-9.1 1-14.2 3.1-5 2.1-9.1 3.1-12.2 3.3-4.8.2-9.5-1.9-14.2-6.3-3-2.6-6.8-7.1-11.3-13.5-4.8-6.8-8.8-14.7-11.9-23.7C23.4 111.6 21.7 102 21.7 92.8c0-10.6 2.3-19.7 6.8-27.4 3.6-6.1 8.4-10.9 14.4-14.4 6-3.5 12.5-5.3 19.5-5.4 3.8 0 8.8 1.2 15.1 3.5 6.2 2.3 10.2 3.5 12 3.5 1.3 0 5.8-1.4 13.4-4.1 7.2-2.6 13.2-3.6 18.2-3.2 13.4 1.1 23.5 6.4 30.2 15.9-12 7.3-17.9 17.4-17.8 30.5.1 10.2 3.8 18.6 11 25.3 3.3 3.1 6.9 5.5 11 7.2-.9 2.6-1.8 5-2.8 7.4zM119.1 7.2c0 8-2.9 15.5-8.7 22.4-7 8.2-15.5 12.9-24.7 12.2-.1-1-.2-2-.2-3.1 0-7.7 3.3-15.9 9.3-22.6 3-3.4 6.7-6.3 11.3-8.6 4.6-2.2 8.9-3.5 13-3.7.1 1.1.2 2.2.2 3.4z"/></svg>';
-  function foot() {
-    var f = $id('csFoot');
-    if (!st.a) { f.innerHTML = '<div class="cs-hint">Tap your new arrival day</div>'; return; }
-    if (!st.b) { f.innerHTML = '<div class="cs-hint"><b style="color:var(--text)">' + fmt(st.a) + '</b> · now tap your check-out day</div>'; return; }
-    var n = nightsBetween(st.a, st.b), clash = takenIn(st.a, st.b);
-    if (st.a === cur.a && st.b === cur.b && !clash) { f.innerHTML = '<div class="cs-hint">These are your dates now. Pick other days.</div>'; return; }
-    var h = '<div class="cs-sum"><b>' + fmt(st.a) + ' – ' + fmt(st.b) + '</b><span>' + n + (n === 1 ? ' night' : ' nights') + '</span></div>';
-    if (clash) {
-      if (!st.alt) st.alt = null;
-      h += '<div class="cs-warn" style="margin-top:8px">Your apartment is taken on these dates. These are free:</div>';
-      ALTS.forEach(function (x) {
-        var diff = total(st.a, st.b, x.plus) - paid;
-        h += '<button type="button" class="cs-alt' + (st.alt === x.id ? ' on' : '') + '" data-cs-alt="' + x.id + '"><span><span class="n">' + x.name + '</span><br><span class="s">' + x.sub + '</span></span><span class="p">' + diffShort(diff) + '</span></button>';
-      });
-      if (!st.alt) { f.innerHTML = h; return; }
-      h += '<div style="height:9px"></div>';
-    }
-    var alt = clash ? ALTS.filter(function (x) { return x.id === st.alt; })[0] : null;
-    var diff = total(st.a, st.b, alt ? alt.plus : 0) - paid;
-    h += '<div class="cs-diff ' + (diff > 0 ? 'more' : diff < 0 ? 'less' : 'same') + '">' + (diff > 0 ? '<b>' + money(diff) + ' more</b> than you paid' : diff < 0 ? '<b>' + money(-diff) + ' less</b> · we refund it to your card' : '<b>Same price</b> · nothing to pay') + '</div>';
-    if (diff > 0) h += '<button type="button" class="cs-apple" data-cs-go="pay">Pay ' + money(diff) + ' with' + APPLE + 'Pay</button><button type="button" class="cs-card" data-cs-go="pay">Pay by card</button>';
-    else h += '<button type="button" class="cs-go" data-cs-go="free">Confirm new dates</button>';
-    f.innerHTML = h;
-  }
-  function diffShort(diff) { return diff > 0 ? '+ ' + money(diff) : diff < 0 ? '− ' + money(-diff) : 'Same price'; }
-
-  $id('csBody').addEventListener('click', function (e) {
-    var b = e.target.closest('.cs-d'); if (e.target.closest('#csCancel')) return askCancel();
-    if (!b || b.disabled) return;
-    var s = b.getAttribute('data-d');
-    if (!st.a || st.b || s <= st.a) { if (TAKEN[s] && !(st.a && !st.b && s > st.a)) return; st.a = s; st.b = null; st.alt = null; }
-    else { st.b = s; st.alt = null; }
-    draw();
-  });
-  $id('csFoot').addEventListener('click', function (e) {
-    var a = e.target.closest('[data-cs-alt]'); if (a) { st.alt = a.getAttribute('data-cs-alt'); foot(); return; }
-    var g = e.target.closest('[data-cs-go]'); if (!g) return;
-    var paying = g.getAttribute('data-cs-go') === 'pay';
-    [].forEach.call($id('csFoot').querySelectorAll('button'), function (x) { x.disabled = true; });
-    g.textContent = paying ? 'Paying…' : 'Saving…';
-    setTimeout(done, 900);                            // preview: nothing is charged or saved
-  });
-
-  function done() {
-    var alt = st.alt ? ALTS.filter(function (x) { return x.id === st.alt; })[0] : null;
-    var diff = total(st.a, st.b, alt ? alt.plus : 0) - paid;
-    cur = { a: st.a, b: st.b }; paid = total(cur.a, cur.b, alt ? alt.plus : 0); st.changed = true;
-    CHECKIN.checkinDate = cur.a; CHECKIN.checkoutDate = cur.b; CHECKIN.nights = nightsBetween(cur.a, cur.b);
-    show('<div class="cs-tick">✓</div><h3>Your stay is changed</h3><div class="cs-new">' + range(cur.a, cur.b) + '</div>'
-      + (alt ? '<p>New apartment: ' + alt.name + '</p>' : '')
-      + (diff > 0 ? '<p>You paid ' + money(diff) + '.</p>' : diff < 0 ? '<p>' + money(-diff) + ' goes back to your card in 5–10 days.</p>' : '')
-      + '<p>We sent the new dates to your WhatsApp.</p><button type="button" class="cs-go" data-cs-close>Done</button>');
-    try { if (typeof refreshDoneView === 'function') refreshDoneView(); } catch (_) {}
-    placeRows();
-  }
-  function askCancel() {
-    show('<h3>Cancel your stay?</h3><p>You can move your stay to other dates for free.</p>'
-      + '<button type="button" class="cs-go" data-cs-back>Change dates instead</button>'
-      + '<button type="button" class="cs-quiet" data-cs-cancel>Ask to cancel</button>');
-  }
-  function show(html) { $id('csPick').style.display = 'none'; var d = $id('csDone'); d.innerHTML = html; d.hidden = false; }
-  $id('csDone').addEventListener('click', function (e) {
-    if (e.target.closest('[data-cs-close]')) return close();
-    if (e.target.closest('[data-cs-back]')) { $id('csDone').hidden = true; $id('csPick').style.display = 'flex'; return; }
-    if (e.target.closest('[data-cs-cancel]')) show('<div class="cs-tick">✓</div><h3>We got your request</h3><p>Our team will confirm the cancellation and your refund on WhatsApp.</p><button type="button" class="cs-go" data-cs-close>Done</button>');
-  });
-
-  function open() {
-    st.a = null; st.b = null; st.alt = null;
-    $id('csSub').textContent = 'Free to change until ' + fmt(add(cur.a, -1));
-    $id('csDone').hidden = true; $id('csPick').style.display = 'flex';
-    $id('csSheet').hidden = false; document.documentElement.style.overflow = 'hidden';
-    draw();
-    var c = $id('csBody').querySelector('.cs-d.cur'); if (c) $id('csBody').scrollTop = Math.max(0, c.offsetTop - $id('csBody').offsetTop - 90);
-  }
-  function close() { $id('csSheet').hidden = true; document.documentElement.style.overflow = ''; }
-  $id('csClose').addEventListener('click', close);
-
-  /* The form draws its pages after load; put the rows in once it has, and again when the instructions page appears. */
   function sync() {
-    if (!cur.a && CHECKIN.checkinDate) { cur = { a: CHECKIN.checkinDate, b: CHECKIN.checkoutDate }; paid = total(cur.a, cur.b, 0); }
+    adopt();
     if (cur.a && (!$id('csCard') || ($id('aiSect') && !document.querySelector('.cs-row')))) placeRows();
     var fv = $id('formView'), cc = $id('csCard'); if (fv && cc) cc.hidden = fv.hidden || !fv.offsetHeight;   // the card shows only with page 1
     if (cc && !window.__csAt) window.__csAt = Math.round(performance.now());
   }
+  window.addEventListener('load', function () { setTimeout(function () { APTS.forEach(function (x) { new Image().src = x.img; }); }, 300); });   // photos ready before the sheet opens
   sync();                                             // at once: the card is there with the first paint
   document.addEventListener('DOMContentLoaded', sync); window.addEventListener('load', sync);
   setInterval(sync, 250);                             // page changes (form → cover → instructions)
+
+  /* ── The sheet ── */
+  var view = 'menu', stack = [], pend = null, pick = { a: null, b: null }, ext = { before: 0, after: 0 }, reason = '', last = null;
+  function set(title, top, body, foot, tall) {
+    $id('mbTitle').textContent = title; $id('mbTop').innerHTML = top || ''; $id('mbBody').innerHTML = body || ''; $id('mbFoot').innerHTML = foot || '';
+    $id('mb').classList.toggle('tall', !!tall);
+    $id('mbBk').hidden = view === 'menu' || view === 'done';
+  }
+  function go(v) { if (view !== v) stack.push(view); view = v; render(true); }
+  function back() { view = stack.pop() || 'menu'; render(true); }
+  function home() { stack = []; view = 'menu'; render(true); }
+  function render(top) { V[view](top); if (top && view !== 'dates') $id('mbBody').scrollTop = 0; }
+  function openSheet() { if (cur.cancelled) return; stack = []; view = 'menu'; $id('mbBack').hidden = false; document.documentElement.style.overflow = 'hidden'; render(true); }
+  function closeSheet() { $id('mbBack').hidden = true; document.documentElement.style.overflow = ''; }
+
+  function opt(v, icon, t, s, off) { return '<button type="button" class="mb-opt" data-v="' + v + '"' + (off ? ' disabled' : '') + '><span class="ic">' + icon + '</span><span class="tx"><span class="t">' + t + '</span><span class="s">' + s + '</span></span>' + I.ch + '</button>'; }
+  function box(rows, tot) {
+    return '<div class="mb-box">' + rows.map(function (r) { return '<div class="r"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('')
+      + '<div class="r tot' + (tot[2] ? ' ok' : '') + '"><span>' + tot[0] + '</span><b>' + tot[1] + '</b></div></div>';
+  }
+  function dateBoxes(a, b, on) {
+    return '<div class="mb-dates"><button type="button" class="mb-date' + (on === 'a' ? ' on' : '') + '" data-v="dates"><span class="k">Check-in</span><span class="v' + (a ? '' : ' ph') + '">' + (a ? fmt(a) : 'Pick a day') + '</span></button>'
+      + '<button type="button" class="mb-date' + (on === 'b' ? ' on' : '') + '" data-v="dates"><span class="k">Check-out</span><span class="v' + (b ? '' : ' ph') + '">' + (b ? fmt(b) : 'Pick a day') + '</span></button></div>';
+  }
+  function payFoot(due, act, freeLabel) {
+    return (due > 0 ? '<button type="button" class="mb-apple" data-act="' + act + '">Pay ' + money(due) + ' with' + APPLE + 'Pay</button><button type="button" class="mb-link" data-act="' + act + '">Pay by card</button>'
+      : '<button type="button" class="mb-go" data-act="' + act + '">' + freeLabel + '</button>');
+  }
+  function aptCard(x, attr, priceLine) {
+    return '<button type="button" class="mb-apt" ' + attr + '><img src="' + x.img + '" alt=""><span class="tx"><span class="n">' + x.name + '</span><span class="s">' + x.building.replace('Water’s Edge – ', '') + ' · sleeps ' + x.sleeps + '</span>' + priceLine + '</span>' + I.ch + '</button>';
+  }
+  function diffLine(diff) { return '<span class="p' + (diff < 0 ? ' less' : '') + '">' + (diff > 0 ? money(diff) + ' more' : diff < 0 ? money(-diff) + ' less' : 'Same price') + '</span>'; }
+
+  var V = {
+    menu: function () {
+      pend = null; var lk = locked();
+      set('Manage booking',
+        '<div class="mb-stay"><b>' + cur.apt.building + '</b><span class="mb-sub">' + stayLine(cur.a, cur.b) + '</span></div><div style="height:12px"></div>',
+        opt('dates', I.cal, 'Change dates', 'Choose new arrival and departure dates.', lk)
+        + opt('apts', I.home, 'Change apartment', 'See available apartments for your dates.', lk)
+        + opt('extend', I.clock, 'Extend your stay', 'Keep your apartment for extra nights.')
+        + (lk ? '<div class="mb-note" style="border-top:1px solid #e8ecea;padding-top:14px;margin-top:0">Free changes and cancellation ended at ' + deadlineTxt() + '. You can still add nights. For anything else, message us on WhatsApp.</div>'
+          : '<button type="button" class="mb-cancel" data-v="cancel">Cancel reservation</button><div class="mb-note" style="margin-top:8px">Changes and cancellation are free until ' + deadlineTxt() + '.</div>'));
+    },
+
+    dates: function (fresh) {
+      var target = (pend && pend.apt) || cur.apt;
+      var h = '', m0 = D(firstDay); m0.setDate(1);
+      for (var k = 0; k < 8; k++) {
+        var m = new Date(m0.getFullYear(), m0.getMonth() + k, 1), days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+        h += '<div class="cs-month">' + MOL[m.getMonth()] + ' ' + m.getFullYear() + '</div><div class="cs-grid">';
+        for (var i = 0, lead = (m.getDay() + 6) % 7; i < lead; i++) h += '<span></span>';
+        for (var d = 1; d <= days; d++) {
+          var s = iso(new Date(m.getFullYear(), m.getMonth(), d)), c = 'cs-d';
+          var isOut = pick.a && !pick.b && s > pick.a;                      // picking the check-out day
+          if (s < firstDay) c += ' off';
+          else if (target.taken[s] && !isOut) c += ' taken';
+          if (target === cur.apt && s >= cur.a && s < cur.b) c += ' cur';
+          if (pick.a && s === pick.a) c += ' a' + (pick.b ? '' : ' solo');
+          if (pick.b && s === pick.b) c += ' b';
+          if (pick.a && pick.b && s > pick.a && s < pick.b) c += ' in';
+          h += '<button type="button" class="' + c + '" data-d="' + s + '"' + (s < firstDay ? ' disabled' : '') + '>' + d + '</button>';
+        }
+        h += '</div>';
+      }
+      var same = pick.a === cur.a && pick.b === cur.b && target === cur.apt;
+      var hint = !pick.a ? 'Tap your new check-in day' : !pick.b ? 'Now tap your check-out day' : same ? 'These are your dates now. Pick other days.' : '&nbsp;';
+      var body = $id('mbBody'), keep = fresh ? -1 : body.scrollTop;
+      set('Change dates',
+        '<div class="mb-sub">Current stay · ' + span(cur.a, cur.b) + '</div>' + dateBoxes(pick.a, pick.b, pick.a && !pick.b ? 'b' : 'a')
+        + '<div class="cs-dow"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>',
+        h, '<div class="mb-hint">' + hint + '</div><div class="mb-key"><span><i></i>Your stay now</span><span><s>12</s> &nbsp;Taken</span></div>', true);
+      if (keep >= 0) body.scrollTop = keep;
+      else { var c0 = body.querySelector('.cs-d.cur') || body.querySelector('.cs-d:not(.off)'); body.scrollTop = c0 ? Math.max(0, c0.offsetTop - body.offsetTop - 80) : 0; }
+    },
+
+    apts: function () {
+      var a = pend ? pend.a : cur.a, b = pend ? pend.b : cur.b, clash = !!pend && pend.kind === 'dates';
+      var list = APTS.filter(function (x) { return x !== cur.apt && x.sleeps >= cur.guests && free(x, a, b); });
+      set('Change apartment',
+        '<div class="mb-sub">' + stayLine(a, b) + '</div>' + (clash ? '<div class="mb-warn">Your apartment is taken on these dates. These are free:</div>' : ''),
+        list.length ? list.map(function (x) { return aptCard(x, 'data-apt="' + x.id + '"', diffLine(price(x, a, b) - cur.paid)); }).join('')
+          + '<div class="mb-note">Prices are for your whole stay, compared with what you paid.</div>'
+          : '<div class="mb-mid"><p>No other apartment is free for these dates.</p></div><button type="button" class="mb-go" data-v="dates">Try other dates</button>');
+    },
+
+    extend: function () {
+      var apt = cur.apt, maxB = 0, maxA = 0;
+      while (maxB < 14 && add(cur.a, -(maxB + 1)) >= firstDay && !apt.taken[add(cur.a, -(maxB + 1))]) maxB++;
+      while (maxA < 14 && !apt.taken[add(cur.b, maxA)]) maxA++;
+      ext.before = Math.min(ext.before, maxB); ext.after = Math.min(ext.after, maxA);
+      var na = add(cur.a, -ext.before), nb = add(cur.b, ext.after), n = ext.before + ext.after;
+      var cost = price(apt, na, cur.a) + price(apt, cur.b, nb);
+      var step = function (k, t, s, val, max) {
+        return '<div class="mb-step"><span><span class="t">' + t + '</span><span class="s">' + s + '</span></span><span class="mb-pm"><button type="button" data-pm="' + k + ':-1"' + (val <= 0 ? ' disabled' : '') + ' aria-label="Fewer nights">−</button><b>' + val + '</b><button type="button" data-pm="' + k + ':1"' + (val >= max ? ' disabled' : '') + ' aria-label="More nights">+</button></span></div>';
+      };
+      pend = n ? { a: na, b: nb, apt: apt, kind: 'extend' } : null;
+      set('Extend your stay', '<div class="mb-sub">Current stay · ' + span(cur.a, cur.b) + '</div>',
+        step('before', 'Arrive earlier', ext.before ? 'New check-in · ' + fmt(na) : maxB ? 'Add nights before your stay' : 'Not free before your stay', ext.before, maxB)
+        + step('after', 'Stay longer', ext.after ? 'New check-out · ' + fmt(nb) : maxA ? 'Add nights after your stay' : 'Booked right after your stay', ext.after, maxA)
+        + (ext.after && ext.after >= maxA && maxA < 14 ? '<div class="mb-note" style="margin-top:0">Your apartment is booked from ' + fmt(add(cur.b, maxA)) + '. For more nights, <a href="#" data-v="apts" style="color:var(--teal);font-weight:600">see other apartments</a>.</div>' : '')
+        + (n ? box([['Already paid', money(cur.paid)], ['Extra nights · ' + nightsTxt(n), money(cost)]], ['Due today', money(cost)])
+          + '<div class="mb-note">You keep the same apartment. No extra cleaning fee.</div>' : ''),
+        n ? payFoot(cost, 'apply', '') : '<div class="mb-hint">Tap + to add nights</div>');
+    },
+
+    review: function () {
+      var p = pend, n = nightsBetween(p.a, p.b), tot = price(p.apt, p.a, p.b), due = tot - cur.paid, newApt = p.apt !== cur.apt;
+      set(p.kind === 'apt' ? 'Change apartment' : 'Change dates',
+        '<div class="mb-sub">Current stay · ' + span(cur.a, cur.b) + '</div>',
+        dateBoxes(p.a, p.b, '')
+        + (newApt ? '<div class="mb-h" style="margin-top:16px">New apartment</div>' + aptCard(p.apt, 'data-v="apts"', '') : '')
+        + box([['Already paid', money(cur.paid)], ['New stay · ' + nightsTxt(n), money(tot)], ['Change fee', 'AED 0']],
+          due >= 0 ? ['Due today', money(due)] : ['Refund to your card', money(-due), 1])
+        + '<div class="mb-note">Your payment carries over. Your guest IDs and check-in progress stay saved.' + (due < 0 ? ' Refunds reach your card in 5–10 days.' : '') + '</div>',
+        payFoot(due, 'apply', 'Confirm change') + '<button type="button" class="mb-link" data-v="menu">Back to booking</button>');
+    },
+
+    cancel: function () {
+      var fee = cardFee(cur.paid), refund = cur.paid - fee;
+      var chips = ['Plans changed', 'Found another place', 'Booked by mistake', 'Price', 'Other'];
+      set('Cancel reservation', '<div class="mb-sub">' + cur.apt.building + ' · ' + span(cur.a, cur.b) + '</div><div style="height:6px"></div>',
+        '<div class="mb-warn" style="margin:6px 0 10px">Plans changed? Moving your stay is free.</div>'
+        + opt('dates', I.cal, 'Change dates', 'Your payment carries over.')
+        + opt('apts', I.home, 'Change apartment', 'Pay or get back only the difference.')
+        + '<div class="mb-h">If you cancel</div>'
+        + box([['Already paid', money(cur.paid)]].concat(fee ? [['Card fee · not refundable', '− ' + money(fee)]] : []), ['Refund to your card', money(refund), 1])
+        + '<div class="mb-note">Refunds reach your card in 5–10 days.</div>'
+        + '<div class="mb-h">Why are you cancelling? <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></div><div class="mb-chips">'
+        + chips.map(function (c) { return '<button type="button" class="mb-chip' + (reason === c ? ' on' : '') + '" data-chip="' + c + '">' + c + '</button>'; }).join('') + '</div>',
+        '<button type="button" class="mb-red" data-act="cancel">Cancel reservation</button><button type="button" class="mb-link" data-v="menu">Keep my booking</button>');
+    },
+
+    done: function () {
+      var l = last, h = '<div class="mb-mid"><div class="mb-tick">✓</div>';
+      if (l.kind === 'cancel') h += '<h3>Your reservation is cancelled</h3><p class="big">' + money(l.refund) + ' goes back to your card</p><p>It reaches your card in 5–10 days.</p>';
+      else h += '<h3>' + (l.kind === 'extend' ? 'Your stay is extended' : l.kind === 'apt' ? 'Your apartment is changed' : 'Your stay is changed') + '</h3>'
+        + '<p class="big">' + cur.apt.building + '</p><p class="big">' + fmt(cur.a) + ' – ' + fmt(cur.b) + ' · ' + nightsTxt(nightsBetween(cur.a, cur.b)) + '</p>'
+        + (l.due > 0 ? '<p>You paid ' + money(l.due) + '.</p>' : l.due < 0 ? '<p>' + money(-l.due) + ' goes back to your card in 5–10 days.</p>' : '');
+      h += '<p>We sent the details to your WhatsApp.</p></div>';
+      set(l.kind === 'cancel' ? 'Cancelled' : 'All done', '', h, '<button type="button" class="mb-go" data-act="close">Done</button>');
+    }
+  };
+
+  function apply() {                                    // preview: nothing is charged or saved
+    var p = pend, tot = price(p.apt, p.a, p.b);
+    last = { kind: p.kind, due: tot - cur.paid };
+    cur.a = p.a; cur.b = p.b; cur.apt = p.apt; cur.paid = tot; cur.changed = true; ext = { before: 0, after: 0 };
+    CHECKIN.checkinDate = cur.a; CHECKIN.checkoutDate = cur.b; CHECKIN.nights = nightsBetween(cur.a, cur.b);
+    if (CHECKIN.access) CHECKIN.access.building = cur.apt.building;
+    finish();
+  }
+  function cancel() { var fee = cardFee(cur.paid); cur.refund = cur.paid - fee; cur.cancelled = true; last = { kind: 'cancel', refund: cur.refund, reason: reason }; finish(); }
+  function finish() {
+    stack = []; view = 'done'; pend = null; render(true);
+    try { if (typeof refreshDoneView === 'function') refreshDoneView(); } catch (_) {}
+    placeRows();
+  }
+
+  $id('mb').addEventListener('click', function (e) {
+    var t = e.target, el;
+    if ((el = t.closest('.cs-d'))) {
+      if (el.disabled) return;
+      var s = el.getAttribute('data-d'), target = (pend && pend.apt) || cur.apt;
+      if (!pick.a || pick.b || s <= pick.a) { if (target.taken[s]) return; pick = { a: s, b: null }; render(); return; }
+      pick.b = s; render();
+      if (pick.a === cur.a && pick.b === cur.b && target === cur.apt) return;
+      var a = pick.a, b = pick.b;
+      setTimeout(function () {
+        if (view !== 'dates' || pick.a !== a || pick.b !== b) return;
+        pend = { a: a, b: b, apt: target, kind: 'dates' };
+        if (free(target, a, b)) go('review'); else { pend.apt = null; go('apts'); }
+      }, 320);
+      return;
+    }
+    if ((el = t.closest('[data-apt]'))) {
+      var x = APTS.filter(function (y) { return y.id === el.getAttribute('data-apt'); })[0];
+      pend = pend && pend.kind === 'dates' ? { a: pend.a, b: pend.b, apt: x, kind: 'dates' } : { a: cur.a, b: cur.b, apt: x, kind: 'apt' };
+      go('review'); return;
+    }
+    if ((el = t.closest('[data-pm]'))) { var q = el.getAttribute('data-pm').split(':'); ext[q[0]] = Math.max(0, ext[q[0]] + Number(q[1])); render(); return; }
+    if ((el = t.closest('[data-chip]'))) { reason = reason === el.getAttribute('data-chip') ? '' : el.getAttribute('data-chip'); var sc = $id('mbBody').scrollTop; render(); $id('mbBody').scrollTop = sc; return; }
+    if ((el = t.closest('[data-v]'))) {
+      e.preventDefault(); if (el.disabled) return;
+      var v = el.getAttribute('data-v');
+      if (v === 'menu') return home();
+      if (v === 'dates') pick = { a: null, b: null };
+      if (v === 'dates' && view !== 'review') pend = null;       // from the menu or the cancel screen: a fresh change
+      if (v === 'apts' && view !== 'review') pend = null;        // the list for the stay as it is now
+      if (v === 'extend') ext = { before: 0, after: 0 };
+      go(v); return;
+    }
+    if ((el = t.closest('[data-act]'))) {
+      var act = el.getAttribute('data-act');
+      if (act === 'close') return closeSheet();
+      [].forEach.call($id('mbFoot').querySelectorAll('button'), function (bt) { bt.disabled = true; });
+      el.textContent = act === 'cancel' ? 'Cancelling…' : el.classList.contains('mb-go') ? 'Saving…' : 'Paying…';
+      setTimeout(act === 'cancel' ? cancel : apply, 900);
+    }
+  });
+  $id('mbBk').addEventListener('click', back);
+  $id('mbX').addEventListener('click', closeSheet);
+  $id('mbBack').addEventListener('click', function (e) { if (e.target === this) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$id('mbBack').hidden) closeSheet(); });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-cs-open]')) { e.preventDefault(); openSheet(); } });
 })();
 </script>
 
