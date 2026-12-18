@@ -9296,6 +9296,16 @@ if (MOVE) {
   .cs-btn { flex: none; font: 600 13px var(--font); color: #5f6a66; background: #fff; border: 1px solid var(--border); border-radius: 99px; padding: 5px 12px; cursor: pointer; }
   .cs-row.in-instr { padding: 12px 0 0; margin: 12px 0 0; border-bottom: 0; border-top: 1px solid #e8ebec; }
 
+
+  .cs-stay { position: relative; overflow: hidden; background: #e9f3ee; border: 1px solid #cfe3da; border-radius: 18px; padding: 20px 20px 20px; margin: 0 0 16px; }
+  .cs-stay[hidden] { display: none; }
+  .cs-stay .cs-eyebrow { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .16em; color: var(--teal); }
+  .cs-stay h3 { position: relative; z-index: 1; font-size: 21px; line-height: 1.25; font-weight: 700; letter-spacing: -.3px; color: var(--teal); margin: 10px 0 3px; }
+  .cs-stay .cs-meta { position: relative; z-index: 1; font-size: 14.5px; color: var(--text-soft); }
+  .cs-stay .cs-meta.ok { color: #23794a; font-weight: 600; }
+  .cs-manage { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; background: #fff; border: 1px solid #b9d3c8; border-radius: 10px; padding: 10px 16px; font: 600 15px var(--font); color: var(--teal); cursor: pointer; }
+  .cs-art { position: absolute; right: 0; bottom: 0; width: 46%; max-width: 250px; height: auto; pointer-events: none; }
+  @media (max-width: 480px) { .cs-art { width: 150px; } }
   .cs-sheet { position: fixed; inset: 0; z-index: 9000; background: #fff; display: flex; flex-direction: column; font-family: var(--font); color: var(--text); }
   .cs-sheet[hidden] { display: none; }
   .cs-head { flex: none; padding: 14px 18px 10px; border-bottom: 1px solid #eceff0; }
@@ -9392,15 +9402,38 @@ if (MOVE) {
   var $id = function (x) { return document.getElementById(x); };
 
   /* ── The quiet row: page 1 (top of the form) and the instructions page (Check-in block) ── */
+  var PEN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  var CAL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 15h3M13.5 15h3"/></svg>';
+  var ART = '<svg class="cs-art" viewBox="0 0 250 150" aria-hidden="true">'
+    + '<circle cx="170" cy="52" r="38" fill="#efdba9"/>'
+    + '<path d="M70 44q6-7 11 0q5-7 11 0M104 28q7-8 13 0q6-8 13 0" fill="none" stroke="#4f8273" stroke-width="2" stroke-linecap="round"/>'
+    + '<path d="M0 150V118q60-44 130-34h120v66Z" fill="#cfe3da"/>'
+    + '<path d="M196 150V66l30-14 24 8v90Z" fill="#b5d5ca"/>'
+    + '<g stroke="#4f8273" stroke-width="2" stroke-linejoin="round"><path d="M108 76l44-14v62l-44 10Z" fill="#e3f0ea"/><path d="M152 62l46 18v52l-46-8Z" fill="#d5e8e0"/><path d="M52 104l56-12v36l-56 10Z" fill="#e3f0ea"/>'
+    + '<path d="M108 87l44-13M108 98l44-12M108 109l44-11M108 120l44-10M152 74l46 17M152 86l46 16M152 98l46 15M152 110l46 14M52 114l56-11M52 124l56-10" fill="none"/></g>'
+    + '<path d="M0 150v-10q70-26 130-12q60 10 120 0v22Z" fill="#9fc7bc"/>'
+    + '<path d="M62 143h40M112 136h62M196 142h40" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'
+    + '<path d="M190 128q-3-34 4-56" fill="none" stroke="#3f7d6c" stroke-width="6" stroke-linecap="round"/>'
+    + '<path d="M194 72q-22-14-38 2q20-6 38-2ZM194 72q-10-24-32-20q20 4 32 20ZM194 72q8-24 32-18q-22 2-32 18ZM194 72q24-12 40 6q-20-8-40-6ZM194 72q18 4 22 24q-10-16-22-24Z" fill="#3f7d6c"/>'
+    + '</svg>';
+  function nightsTxt(n) { return n + (n === 1 ? ' night' : ' nights'); }
+  /* "19–24 Dec 2026" / "30 Dec – 2 Jan 2027" */
+  function span(a, b) { var x = D(a), y = D(b); return (x.getMonth() === y.getMonth() ? x.getDate() + '–' + y.getDate() + ' ' + MO[y.getMonth()] : x.getDate() + ' ' + MO[x.getMonth()] + ' – ' + y.getDate() + ' ' + MO[y.getMonth()]) + ' ' + y.getFullYear(); }
+  function metaTxt() { return (st.changed ? '✓ ' : '') + span(cur.a, cur.b) + ' · ' + nightsTxt(nightsBetween(cur.a, cur.b)) + ' · 2 guests'; }
+  function cardHtml() {
+    return ART + '<div class="cs-eyebrow">' + CAL + 'YOUR STAY</div><h3>' + ((CHECKIN.access && CHECKIN.access.building) || 'Your apartment') + '</h3>'
+      + '<div class="cs-meta' + (st.changed ? ' ok' : '') + '">' + metaTxt() + '</div>'
+      + '<button type="button" class="cs-manage" data-cs-open>' + PEN + 'Manage booking</button>';
+  }
   function rowHtml() {
     var n = nightsBetween(cur.a, cur.b);
-    return '<div class="cs-l"><div class="cs-k">Your stay · ' + n + (n === 1 ? ' night' : ' nights') + '</div><div class="cs-v' + (st.changed ? ' ok' : '') + '">' + (st.changed ? '✓ ' : '') + fmt(cur.a) + ' – ' + fmt(cur.b) + '</div></div>'
-      + '<button type="button" class="cs-btn" data-cs-open>Change dates</button>';
+    return '<div class="cs-l"><div class="cs-k">Your stay · ' + nightsTxt(n) + '</div><div class="cs-v' + (st.changed ? ' ok' : '') + '">' + (st.changed ? '✓ ' : '') + fmt(cur.a) + ' – ' + fmt(cur.b) + '</div></div>'
+      + '<button type="button" class="cs-btn" data-cs-open>Manage booking</button>';
   }
   function placeRows() {
-    document.querySelectorAll('.cs-row').forEach(function (r) { r.remove(); });
-    var fv = $id('formView'), sec = fv && fv.querySelector('section');
-    if (sec) { var r = document.createElement('div'); r.className = 'cs-row'; r.innerHTML = rowHtml(); sec.parentNode.insertBefore(r, sec); }
+    document.querySelectorAll('.cs-row, .cs-stay').forEach(function (r) { r.remove(); });
+    var fv = $id('formView');
+    if (fv) { var c = document.createElement('div'); c.className = 'cs-stay'; c.id = 'csCard'; c.innerHTML = cardHtml(); c.hidden = fv.hidden || !fv.offsetHeight; fv.parentNode.insertBefore(c, fv); }
     var ai = $id('aiSect');
     if (ai) { var r2 = document.createElement('div'); r2.className = 'cs-row in-instr'; r2.innerHTML = rowHtml(); ai.appendChild(r2); }
   }
@@ -9514,7 +9547,8 @@ if (MOVE) {
   /* The form draws its pages after load; put the rows in once it has, and again when the instructions page appears. */
   var tries = 0, iv = setInterval(function () {
     if (!cur.a && CHECKIN.checkinDate) { cur = { a: CHECKIN.checkinDate, b: CHECKIN.checkoutDate }; paid = total(cur.a, cur.b, 0); }
-    if (cur.a && (document.querySelectorAll('.cs-row').length < ($id('aiSect') ? 2 : 1))) placeRows();
+    if (cur.a && (!$id('csCard') || ($id('aiSect') && !document.querySelector('.cs-row')))) placeRows();
+    var fv = $id('formView'), cc = $id('csCard'); if (fv && cc) cc.hidden = fv.hidden || !fv.offsetHeight;   // the card shows only with page 1
     if (++tries > 2400) clearInterval(iv);
   }, 500);
 })();
