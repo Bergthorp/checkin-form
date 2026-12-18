@@ -10160,6 +10160,20 @@ if (MOVE) {
   .xt-tag { display: inline-block; margin-top: 12px; background: #dff1e6; color: #1c6b3f; font-size: 13.5px; font-weight: 600; border-radius: 99px; padding: 3px 10px; }
   .xt-was { color: var(--text-soft); font-weight: 400; font-size: 13.5px; margin-right: 8px; }
   .xt-pre { text-align: center; font-size: 12.5px; color: var(--text-soft); margin-top: 10px; }
+  /* step 1: time or date */
+  .xs-opt { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 15px 14px; margin-top: 10px; font-family: var(--font); color: var(--text); cursor: pointer; }
+  .xs-opt:first-child { margin-top: 2px; }
+  .xs-opt .ic { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--mint); color: var(--teal); display: flex; align-items: center; justify-content: center; }
+  .xs-opt .tx { flex: 1; min-width: 0; }
+  .xs-opt .t { display: block; font-size: 16px; font-weight: 600; }
+  .xs-opt .s { display: block; font-size: 13.5px; color: var(--text-soft); margin-top: 1px; }
+  .xs-opt .chev { flex: none; color: var(--text-soft); }
+  .xs-back { background: none; border: 0; padding: 0 0 8px; font: 600 14px var(--font); color: var(--teal); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  /* the form's own time wheel, inside the sheet */
+  .xs-wheel { border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; margin-top: 8px; }
+  .xs-wheel .wheel-hint:empty { display: none; }
+  .xs-same { display: block; margin: 14px 0 0; background: none; border: 0; padding: 0; text-align: left; font: 500 13.5px var(--font); color: var(--text-soft); cursor: pointer; }
+  .xs-same u { color: var(--teal); font-weight: 600; }
 </style>
 <div class="mb-back" id="xtBack" dir="ltr" hidden>
   <div class="mb" role="dialog" aria-modal="true" aria-labelledby="xtTitle">
@@ -10185,32 +10199,50 @@ if (MOVE) {
   var nightsBetween = function (a, b) { return Math.round((D(b) - D(a)) / DAY); };
   var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var fmt = function (s) { var d = D(s); return WD[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()]; };
-  var clock = function (v) { var p = v.split(':').map(Number); return ((p[0] % 12) || 12) + ':' + String(p[1]).padStart(2, '0') + (p[0] < 12 ? ' AM' : ' PM'); };
   var nightsTxt = function (n) { return n + (n === 1 ? ' night' : ' nights'); };
   var money = function (n) { return 'AED ' + Math.round(Number(n) || 0).toLocaleString('en-US'); };
+  var num = function (n) { return Math.round(n).toLocaleString('en-US'); };
+  var low = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
+  var sumTo = function (arr, n) { return arr.slice(0, n).reduce(function (s, x) { return s + x; }, 0); };
   var $id = function (x) { return document.getElementById(x); };
   var CAL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 15h3M13.5 15h3"/></svg>';
+  var CLOCK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  var CAL20 = CAL.replace('width="17" height="17"', 'width="20" height="20"');
+  var CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   var APPLE = '<svg viewBox="0 0 170 170" width="17" height="17" fill="currentColor" aria-hidden="true" style="margin:0 1px 3px 5px;vertical-align:middle"><path d="M150.4 130.3c-2.4 5.5-5.2 10.6-8.4 15.2-4.4 6.4-8.1 10.8-10.9 13.2-4.3 4-8.9 6-13.9 6.1-3.6 0-7.9-1-12.9-3.1-5-2-9.6-3.1-13.8-3.1-4.4 0-9.1 1-14.2 3.1-5 2.1-9.1 3.1-12.2 3.3-4.8.2-9.5-1.9-14.2-6.3-3-2.6-6.8-7.1-11.3-13.5-4.8-6.8-8.8-14.7-11.9-23.7C23.4 111.6 21.7 102 21.7 92.8c0-10.6 2.3-19.7 6.8-27.4 3.6-6.1 8.4-10.9 14.4-14.4 6-3.5 12.5-5.3 19.5-5.4 3.8 0 8.8 1.2 15.1 3.5 6.2 2.3 10.2 3.5 12 3.5 1.3 0 5.8-1.4 13.4-4.1 7.2-2.6 13.2-3.6 18.2-3.2 13.4 1.1 23.5 6.4 30.2 15.9-12 7.3-17.9 17.4-17.8 30.5.1 10.2 3.8 18.6 11 25.3 3.3 3.1 6.9 5.5 11 7.2-.9 2.6-1.8 5-2.8 7.4zM119.1 7.2c0 8-2.9 15.5-8.7 22.4-7 8.2-15.5 12.9-24.7 12.2-.1-1-.2-2-.2-3.1 0-7.7 3.3-15.9 9.3-22.6 3-3.4 6.7-6.3 11.3-8.6 4.6-2.2 8.9-3.5 13-3.7.1 1.1.2 2.2.2 3.4z"/></svg>';
+  var todayIso = function () { return iso(new Date(Date.now() + (240 + new Date().getTimezoneOffset()) * 60000)); };   // Gulf time
+
+  /* The times on the wheels: the form's own lists. Paid ones carry a tag + price. */
+  var hours = function (from, to) { var o = []; for (var h = from; h <= to; h++) o.push({ v: String(h).padStart(2, '0') + ':00', t: ((h % 12) || 12) + ':00 ' + (h < 12 ? 'AM' : 'PM') }); return o; };
+  var SLOTS = {
+    in: [{ v: '06:00', t: '6:00 AM', tag: 'Super early check-in', cls: 'tag-overnight', price: 400 },
+         { v: '13:00', t: '1:00 PM', tag: 'Early check-in', cls: 'tag-early', price: 150 }]
+        .concat(hours(15, 23), [{ v: '00:00', t: '12:00 AM' }, { v: 'late', t: 'After midnight' }]),
+    out: [{ v: 'early', t: 'Before 6:00 AM' }].concat(hours(6, 11),
+         [{ v: '13:00', t: '1:00 PM', tag: 'Late check-out', cls: 'tag-early', price: 150 },
+          { v: '22:00', t: '10:00 PM', tag: 'Super late check-out', cls: 'tag-overnight', price: 600 }])
+  };
+  var STD = { in: '15:00', out: '11:00' };
+  var idxOf = function (side, v) { return SLOTS[side].findIndex(function (s) { return s.v === v; }); };
 
   /* The stay + what can be bought. The real one will come from the server with the booking
-     (own flat free the night before / the nights after, today's prices). Here: sample. */
+     (own flat free on the nights before / after, today's prices). Here: sample. */
   var O = null;
-  var IN_TIMES = ['13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '23:59'];
-  var OUT_TIMES = ['11:00', '13:00', '22:00'];
   function sampleOffer() {
-    var a = String(CHECKIN.checkinDate || '').slice(0, 10), b = String(CHECKIN.checkoutDate || '').slice(0, 10);
-    if (!a) { var u = new Date(Date.now() + (240 + new Date().getTimezoneOffset()) * 60000); a = add(iso(u), 1); }
-    if (!b || b <= a) b = add(a, 3);
-    var only = QS.get('xt');
+    // Sample guest arrives in 4 days, so the "come earlier" calendar has more than one day to show.
+    var a = add(todayIso(), 4), b = add(a, 3), only = QS.get('xt');
     return { a: a, b: b, platform: 'Booking.com', pct: 10,
-      inTime: '15:00', outTime: '11:00',
-      inPrice: { '13:00': 110, '14:00': 79 }, outPrice: { '13:00': 150, '22:00': 750 }, outPaid: 0,   // paid early times; late 1 PM / super late 10 PM as on the check-out page
-      before: only === 'after' ? null : { price: 640 },
+      time: { in: STD.in, out: STD.out }, paid: { in: 0, out: 0 },   // paid = what was already paid for an early / late time
+      before: only === 'after' ? null : { prices: [640, 640, 620] },   // nights before check-in, nearest first
       after: only === 'before' ? null : { prices: [690, 690, 720, 720, 650, 650] } };
   }
-  var inLabel = function (v) { return v === '23:59' ? 'Later' : clock(v).replace(':00', ''); };
-  var inBig = function () { return O.inTime === '23:59' ? 'After 11:00 PM' : O.inTime <= '15:00' ? 'After ' + clock(O.inTime) : 'Around ' + clock(O.inTime); };
-  var outBig = function () { return 'By ' + clock(O.outTime); };
+  var slotOf = function (side) { return SLOTS[side][idxOf(side, O.time[side])]; };
+  var priceOf = function (side, s) { return Math.max(0, (s.price || 0) - O.paid[side]); };
+  function big(side) {
+    var s = slotOf(side), i = idxOf(side, s.v), std = idxOf(side, STD[side]);
+    if (side === 'in') return s.v === 'late' ? 'After midnight' : i <= std ? 'After ' + s.t : 'Around ' + s.t;
+    return s.v === 'early' ? s.t : i < std ? 'Around ' + s.t : 'By ' + s.t;
+  }
 
   /* ── Top of the instructions card: check-in left, check-out right, "Change" on both ── */
   var saved = '';
@@ -10218,11 +10250,11 @@ if (MOVE) {
     var box = $id('arrivalInstr'); if (!box) return;
     var el = $id('xwSect');
     if (!el) { el = document.createElement('div'); el.className = 'sect'; el.id = 'xwSect'; el.dir = 'ltr'; box.insertBefore(el, box.firstChild); box.classList.add('xw-on'); }
-    var col = function (k, em, h, big, date) {
-      return '<div><h4><span class="em" aria-hidden="true">' + em + '</span><span>' + h + '</span></h4><div class="big">' + big + '</div><div class="soft">' + date + '</div>'
+    var col = function (k, em, h, date) {
+      return '<div><h4><span class="em" aria-hidden="true">' + em + '</span><span>' + h + '</span></h4><div class="big">' + big(k) + '</div><div class="soft">' + date + '</div>'
         + '<button type="button" class="ai-early-link" data-xw="' + k + '">Change</button>' + (saved === k ? '<span class="xw-ok">✓ Saved</span>' : '') + '</div>';
     };
-    var html = '<div class="xw">' + col('in', '🕒', 'Check-in', inBig(), fmt(O.a)) + col('out', '🧳', 'Check-out', outBig(), fmt(O.b)) + '</div>';
+    var html = '<div class="xw">' + col('in', '🕒', 'Check-in', fmt(O.a)) + col('out', '🧳', 'Check-out', fmt(O.b)) + '</div>';
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
 
@@ -10244,118 +10276,157 @@ if (MOVE) {
     if (!show) return;
     var html = '<div class="xt-eye">' + CAL + 'YOUR STAY</div><h3 class="xt-h">Want more time?</h3>'
       + '<div class="xt-tiles' + (O.before && O.after ? '' : ' one') + '">'
-      + (O.before ? tile('in', 'Arrive earlier', fmt(add(O.a, -1)), O.before.price) : '')
+      + (O.before ? tile('in', 'Arrive earlier', fmt(add(O.a, -1)), O.before.prices[0]) : '')
       + (O.after ? tile('out', 'Stay longer', fmt(add(O.b, 1)), O.after.prices[0]) : '')
       + '</div>';
     if (card.dataset.h !== html) { card.dataset.h = html; card.innerHTML = html; }
   }
   sync(); setInterval(sync, 400);
 
-  /* ── The Change sheet (same sheet look as Manage booking): time and day on one screen ── */
-  var view = '', pick = null, busy = false, last = null;
-  function set(title, top, body, foot) { $id('xtTitle').textContent = title; $id('xtTop').innerHTML = top || ''; $id('xtBody').innerHTML = body || ''; $id('xtFoot').innerHTML = foot || ''; }
-  function lines() {   // what the current picks cost
-    var L = [];
-    if (view === 'in') {
-      var tp = pick.time !== O.inTime ? (O.inPrice[pick.time] || 0) : 0;
-      if (tp) L.push({ label: 'Early check-in · ' + clock(pick.time), price: tp });
-      if (pick.n) L.push({ label: '1 extra night · ' + fmt(add(O.a, -1)), price: O.before.price, night: true });
-    } else {
-      var lp = !pick.n && pick.time !== O.outTime ? Math.max(0, (O.outPrice[pick.time] || 0) - O.outPaid) : 0;
-      if (lp) L.push({ label: (pick.time >= '20:00' ? 'Super late check-out · ' : 'Late check-out · ') + clock(pick.time), price: lp });
-      if (pick.n) L.push({ label: nightsTxt(pick.n).replace(/^(\d+) /, '$1 extra '), price: O.after.prices.slice(0, pick.n).reduce(function (s, x) { return s + x; }, 0), night: true });
+  /* ── The Change sheet (same sheet look as Manage booking).
+     Step 1: time or date.  Time = the form's wheel.  Date = the check-out page's calendar. ── */
+  var side = 'in', view = 'menu', n = 0, wi = 0, busy = false, due = 0, payLine = null;
+  var W = function (s) { return s === 'in' ? 'check-in' : 'check-out'; };
+  function set(title, top, body, foot) { $id('xtTitle').textContent = title; $id('xtTop').innerHTML = top || ''; $id('xtBody').innerHTML = body || ''; $id('xtFoot').innerHTML = foot || ''; $id('xtBody').scrollTop = 0; }
+  var BACK = '<button type="button" class="xs-back" data-xs-go="menu">‹ Back</button>';
+  var payFoot = function () { return '<button type="button" class="mb-apple" data-xt-pay>Buy with' + APPLE + 'Pay</button><button type="button" class="mb-link" data-xt-pay>Pay by card</button>'; };
+
+  function menu() {
+    view = 'menu';
+    var opt = function (go, ic, t, s) { return '<button type="button" class="xs-opt" data-xs-go="' + go + '"><span class="ic">' + ic + '</span><span class="tx"><span class="t">' + t + '</span><span class="s">' + s + '</span></span>' + CHEV + '</button>'; };
+    set('Change ' + W(side), '',
+      opt('time', CLOCK, 'Change ' + W(side) + ' time', 'Now · ' + low(big(side)))
+      + opt('date', CAL20, 'Change ' + W(side) + ' date', 'Now · ' + fmt(side === 'in' ? O.a : O.b)), '');
+  }
+
+  /* Time: the wheel. Free time = saved at once; paid time = one pay step. */
+  function hintFor(s) {
+    var p = priceOf(side, s);
+    if (p > 0) {
+      if (side === 'in') return s.v === '06:00' ? 'Check-in any time after ' + s.t + ' for the cost of ' + money(p) + '.' : s.t + ' check-in costs ' + money(p) + '.';
+      return s.v === '22:00' ? 'Check-out any time before ' + s.t + ' for the cost of ' + money(p) + '.' : s.t + ' check-out costs ' + money(p) + '.';
     }
-    return L;
+    if (s.v === STD[side]) return side === 'in' ? 'Your apartment is ready from 3:00 PM.' : 'Check-out is by 11:00 AM.';
+    return '';
   }
-  function changed() { return view === 'in' ? (pick.time !== O.inTime || pick.n > 0) : (pick.time !== O.outTime || pick.n > 0); }
-  function chips(times, cur, prices, label, cls) {
-    return '<div class="xs-chips' + (cls || '') + '">' + times.map(function (v) {
-      var p = v !== cur.base && prices[v] ? prices[v] : 0;
-      return '<button type="button" class="xs-chip' + (v === cur.time ? ' on' : '') + '" data-xs-time="' + v + '"><b>' + label(v) + '</b>' + (p ? '<i>+ ' + money(p) + '</i>' : '') + '</button>';
-    }).join('') + '</div>';
+  function setActive(i) {
+    var L = SLOTS[side]; wi = Math.max(0, Math.min(L.length - 1, i));
+    var sc = $id('xsScroll'); if (!sc) return;
+    [].forEach.call(sc.querySelectorAll('.wheel-item'), function (it, k) { it.classList.toggle('active', k === wi); it.setAttribute('aria-selected', k === wi ? 'true' : 'false'); });
+    var s = L[wi], p = priceOf(side, s), off = !!s.tag;
+    sc.parentNode.querySelector('.wheel-band').classList.toggle('off', off);
+    var h = $id('xsHint'), txt = hintFor(s); h.classList.toggle('off', off);
+    h.innerHTML = txt ? (off ? '<span class="wh-ic" aria-hidden="true">ⓘ</span>' : '') + txt : '';
+    var top = sc.parentNode.querySelector('.wheel-cue-top'), bot = sc.parentNode.querySelector('.wheel-cue-bottom');
+    top.classList.toggle('show', sc.scrollTop > 6); bot.classList.toggle('show', sc.scrollTop + sc.clientHeight < sc.scrollHeight - 6);
+    var b = $id('xsSet'); if (b) { b.textContent = p > 0 ? 'Set ' + s.t + ' · + ' + money(p) : 'Set time · ' + s.t; b.disabled = s.v === O.time[side]; }
   }
-  function draw() {
-    var L = lines(), due = L.reduce(function (s, x) { return s + x.price; }, 0), night = L.some(function (x) { return x.night; });
-    var body = '';
-    if (view === 'in') {
-      var na = pick.n ? add(O.a, -1) : O.a;
-      body += '<div class="xs-h">Time</div>' + chips(IN_TIMES, { time: pick.time, base: O.inTime }, O.inPrice, inLabel);
-      if (O.before) body += '<div class="xs-h">Day</div><button type="button" class="xs-day' + (pick.n ? ' on' : '') + '" data-xs-day><span><span class="t">Arrive a day earlier</span><span class="s">' + fmt(add(O.a, -1)) + ' · same apartment</span></span><span class="p">' + (pick.n ? '✓ ' : '+ ') + money(O.before.price) + '</span></button>';
-      set('Change check-in', '<div class="mb-sub">Now · ' + fmt(O.a) + ', ' + inBig().toLowerCase().replace(/ (am|pm)$/, function (m) { return m.toUpperCase(); }) + '</div>', body + box(L, due, night), foot(due));
+  function timeView() {
+    view = 'time';
+    var L = SLOTS[side], offs = L.map(function (s, i) { return s.tag ? i : -1; }).filter(function (i) { return i >= 0; });
+    var edge = side === 'in' ? Math.max.apply(null, offs) : Math.min.apply(null, offs);
+    var items = L.map(function (s, i) {
+      var cls = 'wheel-item' + (s.tag ? ' off' + (i === edge ? (side === 'in' ? ' edge-bottom' : ' edge-top') : '') : '');
+      var paid = s.tag && priceOf(side, s) === 0;
+      return '<div class="' + cls + '" role="option" aria-selected="false" data-idx="' + i + '">' + s.t + (s.tag ? '<span class="wheel-tag tag-compact ' + s.cls + '">' + s.tag + (paid ? ' · Paid' : '') + '</span>' : '') + '</div>';
+    }).join('');
+    set('Change ' + W(side) + ' time', BACK,
+      '<div class="xs-wheel"><div class="wheel-stage"><div class="wheel-scroll" id="xsScroll" role="listbox" tabindex="0" aria-label="Choose your ' + W(side) + ' time">'
+      + '<div class="wheel-pad" aria-hidden="true"></div>' + items + '<div class="wheel-pad" aria-hidden="true"></div></div>'
+      + '<div class="wheel-band" aria-hidden="true" style="top:48px;transform:none"></div>'
+      + '<div class="wheel-cue wheel-cue-top" aria-hidden="true"><span>⌃</span></div><div class="wheel-cue wheel-cue-bottom" aria-hidden="true"><span>⌄</span></div></div>'
+      + '<div class="wheel-hint" id="xsHint" aria-live="polite"></div></div>',
+      '<button type="button" class="mb-go" id="xsSet" data-xs-set></button>');
+    var sc = $id('xsScroll'), start = idxOf(side, O.time[side]);
+    var place = function () { sc.scrollTop = start * 48; setActive(start); };
+    place(); requestAnimationFrame(place);
+    sc.addEventListener('scroll', function () { setActive(Math.round(sc.scrollTop / 48)); });
+    sc.addEventListener('click', function (e) { var it = e.target.closest('.wheel-item'); if (!it) return; var k = Number(it.getAttribute('data-idx')); if (k === wi) { timeSet(); return; } sc.scrollTo({ top: k * 48, behavior: 'smooth' }); setActive(k); });
+  }
+  function timeSet() {
+    var s = SLOTS[side][wi], p = priceOf(side, s);
+    if (s.v === O.time[side]) return;
+    if (p > 0) { payLine = { label: s.tag + ' · ' + s.t, price: p, v: s.v }; due = p; payView(); return; }
+    O.time[side] = s.v; saved = side; close(); sync(); setTimeout(function () { saved = ''; sync(); }, 4000);
+  }
+  function payView() {
+    view = 'pay';
+    set('Change ' + W(side) + ' time', '<button type="button" class="xs-back" data-xs-go="time">‹ Back</button>',
+      '<div class="mb-box" style="margin-top:4px"><div class="r"><span>' + payLine.label + '</span><b>' + money(payLine.price) + '</b></div><div class="r tot"><span>Due today</span><b>' + money(due) + '</b></div></div>'
+      + '<div class="mb-note">' + fmt(side === 'in' ? O.a : O.b) + ' · ' + (side === 'in' ? 'your apartment is ready from ' : 'you can stay until ') + SLOTS[side][idxOf(side, payLine.v)].t + '.</div>', payFoot());
+  }
+
+  /* Date: the calendar. Check-out = stay more nights. Check-in = come earlier (never before today,
+     only nights the same apartment is free). */
+  function dateView() {
+    view = 'date';
+    var body = '', off = side === 'in' ? O.before : O.after, tag = O.pct ? '<span class="xs-ota">' + O.pct + '% less than ' + O.platform + '</span>' : '';
+    if (!off) {
+      body = '<div class="mb-note" style="margin-top:4px">' + (side === 'in' ? 'Your apartment is booked on the nights before your stay.' : 'Your apartment is booked right after your stay.') + '</div>';
     } else {
-      var row = function (v, small, pr, free) {
-        var sel = !pick.n && pick.time === v;
-        return '<button type="button" class="xs-row' + (sel ? ' sel' : '') + '" data-xs-out="' + v + '" role="radio" aria-checked="' + sel + '"><span class="rt"><b>Leave at ' + clock(v) + '</b><small>' + small + '</small></span><span class="pr' + (free ? ' free' : '') + '">' + pr + '</span><span class="tick" aria-hidden="true"></span></button>';
-      };
-      var rows = [];
-      if (O.outTime === '11:00') {
-        rows.push(row('11:00', 'Standard check-out', 'Free', true));
-        rows.push(row('13:00', 'Late check-out', money(O.outPrice['13:00'])));
-        rows.push(row('22:00', 'Super late check-out', money(O.outPrice['22:00'])));
-      } else {
-        rows.push('<div class="xs-row fix"><span class="rt"><b>✓ Leave at ' + clock(O.outTime) + '</b><small>' + (O.outTime >= '20:00' ? 'Super late check-out' : 'Late check-out') + ' · paid</small></span></div>');
-        if (O.outTime === '13:00') rows.push(row('22:00', 'Super late check-out · you pay only the difference', money(O.outPrice['22:00'] - O.outPaid)));
-      }
-      body += '<div class="xs-h">When do you leave?</div><div class="xs-list' + (pick.n ? ' dim' : '') + '" role="radiogroup">' + rows.join('') + '</div>';
-      if (O.after) {
-        var max = O.after.prices.length, cells = [], sum = 0;
-        for (var k = 0; k <= 13; k++) {
-          var dt = D(add(O.b, k)), wd = WD[dt.getDay()], dn = dt.getDate(), mo = k === 0 || dn === 1 ? MO[dt.getMonth()] : '';
-          if (k === 0) { cells.push('<div class="xs-d out' + (pick.n ? ' in' : '') + '" aria-hidden="true"><small>' + wd + '</small><b>' + dn + '</b><i>' + mo + '</i></div>'); continue; }
-          if (k > max) { cells.push('<div class="xs-d taken"><small>' + wd + '</small><b>' + dn + '</b><i>Booked</i></div>'); continue; }
-          sum += O.after.prices[k - 1];
-          cells.push('<button type="button" class="xs-d' + (pick.n === k ? ' sel' : pick.n && k < pick.n ? ' in' : '') + '" data-xs-n="' + k + '" role="radio" aria-checked="' + (pick.n === k) + '" aria-label="' + fmt(add(O.b, k)) + '"><small>' + wd + '</small><b>' + dn + '</b><i>' + Math.round(sum).toLocaleString('en-US') + '</i></button>');
+      var max = off.prices.length, cells = [], k, dt, wd, dn, mo;
+      n = Math.max(0, Math.min(n, max));
+      if (side === 'out') {
+        for (k = 0; k <= 13; k++) {
+          dt = D(add(O.b, k)); wd = WD[dt.getDay()]; dn = dt.getDate(); mo = k === 0 || dn === 1 ? MO[dt.getMonth()] : '';
+          if (k === 0) cells.push('<div class="xs-d out' + (n ? ' in' : '') + '" aria-hidden="true"><small>' + wd + '</small><b>' + dn + '</b><i>' + mo + '</i></div>');
+          else if (k > max) cells.push('<div class="xs-d taken"><small>' + wd + '</small><b>' + dn + '</b><i>Booked</i></div>');
+          else cells.push('<button type="button" class="xs-d' + (n === k ? ' sel' : n && k < n ? ' in' : '') + '" data-xs-n="' + k + '" role="radio" aria-checked="' + (n === k) + '" aria-label="' + fmt(add(O.b, k)) + '"><small>' + wd + '</small><b>' + dn + '</b><i>' + num(sumTo(off.prices, k)) + '</i></button>');
         }
-        body += '<div class="xs-h">Stay more nights' + (O.pct ? '<span class="xs-ota">' + O.pct + '% less than ' + O.platform + '</span>' : '') + '</div>'
-          + '<div class="xs-hint">Tap your new check-out day · total in AED</div><div class="xs-cal" role="radiogroup">' + cells.join('') + '</div>';
-        if (pick.n) body += '<div class="xs-q"><span class="until">' + nightsTxt(pick.n) + ' · check-out <b>' + fmt(add(O.b, pick.n)) + ', 11:00 AM</b></span><span class="amt">' + (O.pct ? '<s>' + money(due / (1 - O.pct / 100)) + '</s>' : '') + money(due) + '<small>incl. taxes</small></span></div>'
-          + '<div class="mb-note" style="margin-top:6px">You keep the same apartment. No extra cleaning fee.</div>';
+        body = '<div class="xs-h">Stay more nights' + tag + '</div><div class="xs-hint">Tap your new check-out day · total in AED</div><div class="xs-cal" role="radiogroup">' + cells.join('') + '</div>';
+        if (n) body += quote(nightsTxt(n) + ' · check-out <b>' + fmt(add(O.b, n)) + ', 11:00 AM</b>', sumTo(off.prices, n));
+      } else {
+        // days before check-in, oldest first; never before today; the last cell is the check-in day itself
+        var back = Math.min(6, Math.max(max, nightsBetween(todayIso(), O.a)));
+        for (k = back; k >= 0; k--) {
+          dt = D(add(O.a, -k)); wd = WD[dt.getDay()]; dn = dt.getDate(); mo = k === 0 || k === back ? MO[dt.getMonth()] : '';
+          if (k === 0) cells.push('<div class="xs-d out' + (n ? ' in' : '') + '" aria-hidden="true"><small>' + wd + '</small><b>' + dn + '</b><i>' + mo + '</i></div>');
+          else if (k > max) cells.push('<div class="xs-d taken"><small>' + wd + '</small><b>' + dn + '</b><i>Booked</i></div>');
+          else cells.push('<button type="button" class="xs-d' + (n === k ? ' sel' : n && k < n ? ' in' : '') + '" data-xs-n="' + k + '" role="radio" aria-checked="' + (n === k) + '" aria-label="' + fmt(add(O.a, -k)) + '"><small>' + wd + '</small><b>' + dn + '</b><i>' + num(sumTo(off.prices, k)) + '</i></button>');
+        }
+        body = '<div class="xs-h">Arrive earlier' + tag + '</div><div class="xs-hint">Tap your new check-in day · total in AED</div><div class="xs-cal" role="radiogroup">' + cells.join('') + '</div>';
+        if (n) body += quote(nightsTxt(n) + ' earlier · check-in <b>' + fmt(add(O.a, -n)) + ', 3:00 PM</b>', sumTo(off.prices, n));
       }
-      set('Change check-out', '<div class="mb-sub">Now · ' + fmt(O.b) + ', by ' + clock(O.outTime) + '</div>', body, due ? foot(due) : '');
+      due = n ? sumTo(off.prices, n) : 0;
     }
-    last = { lines: L, due: due };
+    if (side === 'in' && !n) body += '<button type="button" class="xs-same" data-xs-go="time">Same day, only earlier? <u>Change the check-in time</u></button>';
+    set('Change ' + W(side) + ' date', BACK + '<div class="mb-sub">Now · ' + fmt(side === 'in' ? O.a : O.b) + '</div>', body, off && n ? payFoot() : '');
   }
-  function box(L, due, night) {
-    if (!due) return '';
-    return '<div class="mb-box">' + L.map(function (x) {
-      return '<div class="r"><span>' + x.label + '</span><b>' + (x.night && O.pct ? '<s class="xt-was">' + money(x.price / (1 - O.pct / 100)) + '</s>' : '') + money(x.price) + '</b></div>';
-    }).join('') + '<div class="r tot"><span>Due today</span><b>' + money(due) + '</b></div></div>'
-      + (night && O.pct ? '<span class="xt-tag">' + O.pct + '% less than ' + O.platform + '</span>' : '')
-      + (night ? '<div class="mb-note">You keep the same apartment. No extra cleaning fee.</div>' : '');
+  function quote(line, price) {
+    return '<div class="xs-q"><span class="until">' + line + '</span><span class="amt">' + (O.pct ? '<s>' + money(price / (1 - O.pct / 100)) + '</s>' : '') + money(price) + '<small>incl. taxes</small></span></div>'
+      + '<div class="mb-note" style="margin-top:6px">You keep the same apartment. No extra cleaning fee.</div>';
   }
-  function foot(due) {
-    if (due) return '<button type="button" class="mb-apple" data-xt-pay>Buy with' + APPLE + 'Pay</button><button type="button" class="mb-link" data-xt-pay>Pay by card</button>';
-    return '<button type="button" class="mb-go" data-xt-save' + (changed() ? '' : ' disabled') + '>Save</button>';
-  }
-  function apply() {   // the picks become the stay
-    if (view === 'in') {
-      if (pick.time !== O.inTime) { if (O.inPrice[pick.time]) { IN_TIMES.forEach(function (v) { if (v >= pick.time) delete O.inPrice[v]; }); } O.inTime = pick.time; }
-      if (pick.n) { O.a = add(O.a, -1); O.before = null; }
-    } else {
-      if (!pick.n && pick.time !== O.outTime) { O.outPaid = O.outPrice[pick.time] || 0; O.outTime = pick.time; }
-      if (pick.n) { O.outTime = '11:00'; O.outPaid = 0;   /* real build: a paid late check-out comes off the extra nights, as on the check-out page */ O.b = add(O.b, pick.n); O.after.prices = O.after.prices.slice(pick.n); if (!O.after.prices.length) O.after = null; }
-    }
+
+  function apply() {   // what was paid for becomes the stay
+    if (view === 'pay') { O.time[side] = payLine.v; O.paid[side] += payLine.price; return; }
+    // Extra nights: the time goes back to standard on the new day. Real build: a paid early / late time comes off the nights, as on the check-out page.
+    O.time[side] = STD[side]; O.paid[side] = 0;
+    if (side === 'in') { O.a = add(O.a, -n); O.before.prices = O.before.prices.slice(n); if (!O.before.prices.length) O.before = null; }
+    else { O.b = add(O.b, n); O.after.prices = O.after.prices.slice(n); if (!O.after.prices.length) O.after = null; }
+    n = 0;
   }
   function doneView(paid) {
+    view = 'done';
     set('All done', '', '<div class="mb-mid"><div class="mb-tick">✓</div><h3>Your stay is updated</h3>'
-      + '<p class="big">Check-in · ' + fmt(O.a) + ', ' + inBig().toLowerCase().replace(/ (am|pm)$/, function (m) { return m.toUpperCase(); }) + '</p>'
-      + '<p class="big">Check-out · ' + fmt(O.b) + ', by ' + clock(O.outTime) + '</p>'
+      + '<p class="big">Check-in · ' + fmt(O.a) + ', ' + low(big('in')) + '</p>'
+      + '<p class="big">Check-out · ' + fmt(O.b) + ', ' + low(big('out')) + '</p>'
       + '<p>' + nightsTxt(nightsBetween(O.a, O.b)) + ' · You paid ' + money(paid) + '.</p></div>'
       + '<div class="xt-pre">Preview only. Nothing was charged.</div>',
       '<button type="button" class="mb-go" data-xt-close>Done</button>');
   }
-  function open(kind, preset) {
+  function open(kind, toDate) {
     if (!O) return;
-    view = kind; pick = { time: kind === 'in' ? O.inTime : O.outTime, n: preset && (kind === 'in' ? O.before : O.after) ? 1 : 0 };
-    $id('xtBack').hidden = false; document.documentElement.style.overflow = 'hidden'; draw();
-    try { if (typeof tapBeacon === 'function') tapBeacon('xt-' + kind + (preset ? '-card' : '-change')); } catch (_) {}
+    side = kind; n = 0;
+    $id('xtBack').hidden = false; document.documentElement.style.overflow = 'hidden';
+    if (toDate && (kind === 'in' ? O.before : O.after)) { n = 1; dateView(); } else menu();
+    try { if (typeof tapBeacon === 'function') tapBeacon('xt-' + kind + (toDate ? '-card' : '-change')); } catch (_) {}
   }
   function close() { if (busy) return; $id('xtBack').hidden = true; document.documentElement.style.overflow = ''; }
   function pay(btn) {
     if (busy) return; busy = true;
     btn.disabled = true; if (btn.className === 'mb-apple') btn.textContent = 'Paying…';
     setTimeout(function () {   // preview: no payment. The real one confirms with Stripe, then the server changes the stay.
-      busy = false; var paid = last.due; apply(); saved = ''; doneView(paid); sync();
+      busy = false; var paid = due; apply(); saved = ''; doneView(paid); sync();
     }, 700);
   }
   document.addEventListener('click', function (e) {
@@ -10365,12 +10436,10 @@ if (MOVE) {
   $id('xtX').addEventListener('click', close);
   $id('xtBack').addEventListener('click', function (e) {
     if (e.target === this) { close(); return; }
-    var c = e.target.closest('[data-xs-time]'); if (c) { pick.time = c.getAttribute('data-xs-time'); draw(); return; }
-    if (e.target.closest('[data-xs-day]')) { pick.n = pick.n ? 0 : 1; draw(); return; }
-    var ot = e.target.closest('[data-xs-out]'); if (ot) { pick.time = ot.getAttribute('data-xs-out'); pick.n = 0; draw(); return; }
-    var dn = e.target.closest('[data-xs-n]'); if (dn) { var k = Number(dn.getAttribute('data-xs-n')); pick.n = pick.n === k ? 0 : k; pick.time = O.outTime; draw(); return; }
+    var go = e.target.closest('[data-xs-go]'); if (go) { var g = go.getAttribute('data-xs-go'); if (g === 'menu') { n = 0; menu(); } else if (g === 'time') timeView(); else dateView(); return; }
+    if (e.target.closest('[data-xs-set]')) { timeSet(); return; }
+    var dn = e.target.closest('[data-xs-n]'); if (dn) { var k = Number(dn.getAttribute('data-xs-n')); n = n === k ? 0 : k; dateView(); return; }
     var p = e.target.closest('[data-xt-pay]'); if (p) { pay(p); return; }
-    if (e.target.closest('[data-xt-save]')) { apply(); saved = view; close(); sync(); setTimeout(function () { saved = ''; sync(); }, 4000); return; }
     if (e.target.closest('[data-xt-close]')) close();
   });
 
