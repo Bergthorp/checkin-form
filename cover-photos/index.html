@@ -1779,6 +1779,39 @@
   body.dcp .dc3-fee span { font-size: 16.5px; }
   body.dcp .dc3-fee b { font-size: 23px; letter-spacing: -.3px; color: var(--dc3-ink); }
   body.dcp.dc3 .dc-skip { margin-top: 14px; font-weight: 500; color: var(--dc3-ink); text-decoration-thickness: 1px; }
+  /* PREVIEW ?dcp=1: the "Damage cover" sheet with a photo slideshow (owner's pictures 2026-12-18). */
+  body.dcp .dc-terms-card h3 { font-size: 24px; }
+  body.dcp .dc-terms-card { padding-bottom: 0; }
+  .dcp-sum { display: flex; align-items: center; gap: 14px; background: var(--dc3-mint); border-radius: 16px; padding: 14px 16px; margin-bottom: 18px; }
+  .dcp-sum > svg { flex: none; width: 34px; height: 34px; color: var(--dc3-teal); }
+  .dcp-sum > div { border-inline-start: 1px solid rgba(23, 71, 55, .22); padding-inline-start: 14px; }
+  body.dcp .dc-terms-card .dcp-sum b { display: block; font-size: 17.5px; line-height: 1.25; font-weight: 800; color: var(--dc3-teal); margin-bottom: 4px; }
+  body.dcp .dc-terms-card .dcp-sum p { font-size: 14px; line-height: 1.4; color: #0e4233; margin: 0; }
+  body.dcp .dc-terms-card h4 { font-size: 19.5px; letter-spacing: -.3px; margin: 0 0 4px; }
+  .dcp-sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+  body.dcp .dc-terms-card .dcp-sub span { font-size: 14px; color: var(--dc3-soft); }
+  body.dcp .dc-terms-card .dcp-sub b { font-size: 14px; font-weight: 700; color: var(--dc3-teal); white-space: nowrap; }
+  .dcp-car { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-inline: -20px; padding-inline: 20px; scroll-padding-inline: 20px; }
+  .dcp-car::-webkit-scrollbar { display: none; }
+  .dcp-s { flex: 0 0 43%; margin: 0; scroll-snap-align: start; }
+  .dcp-s img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: #eef3f1; }
+  .dcp-s figcaption { margin-top: 8px; padding-inline: 2px; font-size: clamp(12px, 3.55vw, 14.5px); font-weight: 700; line-height: 1.25; letter-spacing: -.2px; white-space: nowrap; color: var(--dc3-ink); }
+  .dcp-more { flex: 0 0 62%; scroll-snap-align: start; align-self: flex-start; aspect-ratio: 62 / 32.25; border-radius: 12px; background: linear-gradient(150deg, #2f5c4d, #1c3f34); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px 12px; }
+  .dcp-more svg { width: 26px; height: 26px; margin-bottom: 4px; }
+  .dcp-more b { font-size: 19px; font-weight: 800; letter-spacing: -.3px; line-height: 1.2; }
+  body.dcp .dc-terms-card .dcp-more p { font-size: 12.5px; line-height: 1.35; color: rgba(255, 255, 255, .92); margin: 4px 0 0; }
+  .dcp-more button { margin-top: 7px; padding: 2px 6px; background: none; border: 0; color: rgba(255, 255, 255, .85); font: 500 12.5px var(--font); cursor: pointer; width: auto; min-height: 0; }
+  .dcp-dots { display: flex; justify-content: center; gap: 7px; margin: 14px 0 20px; }
+  .dcp-dots i { width: 7px; height: 7px; border-radius: 50%; background: #cfd8d4; }
+  .dcp-dots i.on { background: var(--dc3-teal); }
+  body.dcp .dc-terms-card ul.dc3-ok li { margin-bottom: 9px; }
+  .dcp-nch { display: flex; align-items: center; gap: 10px; }
+  .dcp-nch::before { content: ""; flex: none; width: 24px; height: 24px; border-radius: 50%; background: #fbe3e3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c2343a' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M7.5 7.5l9 9M16.5 7.5l-9 9'/%3E%3C/svg%3E") center / 15px no-repeat; }
+  body.dcp .dc-terms-card h4.dcp-nch { margin-bottom: 8px; }
+  .dcp-ref { display: flex; align-items: center; gap: 13px; background: #f3f5f4; border-radius: 12px; padding: 12px 14px; margin-top: 16px; }
+  .dcp-ref svg { flex: none; width: 22px; height: 22px; color: var(--dc3-teal); }
+  body.dcp .dc-terms-card .dcp-ref p { border-inline-start: 1px solid #d5dbd8; padding-inline-start: 13px; font-size: 14px; line-height: 1.4; color: var(--dc3-soft); margin: 0; }
+  body.dcp .dc-terms-card > button#dcTermsClose { position: sticky; bottom: 0; margin-top: 14px; margin-bottom: max(14px, env(safe-area-inset-bottom)); box-shadow: 0 -14px 0 4px #fff, 0 30px 0 4px #fff; }
   .dcp-also { margin: 16px 0 0; }
   .dcp-also h3 { margin: 0 2px 10px; font-size: 22px; font-weight: 800; letter-spacing: -.4px; line-height: 1.2; color: var(--dc3-ink); }
   .dcp-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -2956,7 +2989,7 @@ const I18N = {
     dcExCard: 'Lost access card', dcEx1: 'Broken TV, window or mirror', dcEx2: 'Damaged table, lamp or chair', dcEx3: 'Stained towels or bed linen',
     dcWith: 'Covered up to {limit}',   // owner 2026-12-12: slim, nothing else on this line
     dc3Title: 'Protect your stay', dc3Sub: 'Up to <b>{limit}</b> in accidental damage cover.', dc3ExH: 'Example costs',
-    dcpAlso: 'Also covered', dcpHero: 'Cover accidental damage up to <b>{limit}</b> for <span class="dc3-nw"><b>{price}.</b></span>', dcpT1: 'Stained sheets', dcpT2: 'Cracked mirror', dcpT3: 'Scratched floor',
+    dcpAlso: 'Also covered', dcpShT: 'Damage cover', dcpShB: 'Up to {limit} per stay', dcpShP: 'No claim forms, proof or deposit required. Accidental damage found after checkout is covered too.', dcpShH: 'From small spills to broken TVs', dcpShN: '8 examples of covered accidents', dcpSwipe: 'Swipe', dcpSl: 'Lost access card|Stained sofa|Broken TV|Stained sheets|Cracked mirror|Damaged furniture|Scratched floor|Broken kitchenware', dcpMoreB: 'And much more', dcpMoreP: 'These are just examples of the accidental damage we cover.', dcpMoreL: 'See exclusions below', dcpCovH: 'What’s covered', dcpCov: 'Lost access cards and keys|Furniture, TVs, lamps and appliances|Windows, mirrors, glass and kitchenware|Scratches, spills and stains on walls and floors|Bed linen and towels|Other accidental breakage in the apartment', dcpNcH: 'Not covered', dcpNc: 'Intentional damage or damage caused by smoking, parties or pets.', dcpRef: 'If your booking is cancelled, we’ll refund the full damage cover fee.', dcpHero: 'Cover accidental damage up to <b>{limit}</b> for <span class="dc3-nw"><b>{price}.</b></span>', dcpT1: 'Stained sheets', dcpT2: 'Cracked mirror', dcpT3: 'Scratched floor',
     dc3ExCard: 'Lost access card', dc3ExLamp: 'Broken lamp', dc3ExTv: 'Broken TV', dc3Terms: 'What’s covered and excluded?',
     dc3Fee: 'One-time payment', dc3Skip: 'Continue without cover', dc3SkipSub: 'You’ll be responsible for any damage you cause.',
     dc3Hero: 'Accidental damage covered up to <span class="dc3-nw"><b>{limit}</b>&nbsp; for&nbsp; <b class="dc3-gold">{price}.</b></span>', dc3GotIt: 'Got it',
@@ -3252,7 +3285,7 @@ const I18N = {
     dcExCard: 'فقدان بطاقة الدخول', dcEx1: 'كسر تلفاز أو نافذة أو مرآة', dcEx2: 'تلف طاولة أو مصباح أو كرسي', dcEx3: 'بقع على المناشف أو أغطية السرير',
     dcWith: 'تغطية حتى {limit}',
     dc3Title: 'احموا إقامتكم', dc3Sub: 'تغطية للأضرار العرضية حتى <b>{limit}</b>.', dc3ExH: 'أمثلة على التكاليف',
-    dcpAlso: 'تشمل التغطية أيضاً', dcpHero: 'تغطية الأضرار العرضية حتى <b>{limit}</b> مقابل <span class="dc3-nw"><b>{price}</b>.</span>', dcpT1: 'ملاءات ملطخة', dcpT2: 'مرآة مكسورة', dcpT3: 'أرضية مخدوشة',
+    dcpAlso: 'تشمل التغطية أيضاً', dcpShT: 'تغطية الأضرار', dcpShB: 'حتى {limit} لكل إقامة', dcpShP: 'لا حاجة لنماذج مطالبة أو إثبات أو مبلغ تأمين. الأضرار العرضية التي تُكتشف بعد المغادرة مشمولة أيضاً.', dcpShH: 'من الانسكابات الصغيرة إلى التلفاز المكسور', dcpShN: '8 أمثلة على الحوادث المشمولة', dcpSwipe: 'اسحب', dcpSl: 'فقدان بطاقة الدخول|أريكة ملطخة|تلفاز مكسور|ملاءات ملطخة|مرآة مكسورة|أثاث متضرر|أرضية مخدوشة|أواني مطبخ مكسورة', dcpMoreB: 'وأكثر من ذلك', dcpMoreP: 'هذه مجرد أمثلة على الأضرار العرضية التي نغطيها.', dcpMoreL: 'الاستثناءات في الأسفل', dcpCovH: 'ما الذي تشمله التغطية', dcpCov: 'فقدان بطاقات الدخول والمفاتيح|الأثاث وأجهزة التلفاز والمصابيح والأجهزة الكهربائية|النوافذ والمرايا والزجاج وأواني المطبخ|الخدوش والانسكابات والبقع على الجدران والأرضيات|أغطية الأسرّة والمناشف|أي كسر عرضي آخر داخل الشقة', dcpNcH: 'غير مشمول', dcpNc: 'الضرر المتعمد أو الضرر الناتج عن التدخين أو الحفلات أو الحيوانات الأليفة.', dcpRef: 'إذا أُلغي حجزكم، سنرد لكم رسوم تغطية الأضرار كاملة.', dcpHero: 'تغطية الأضرار العرضية حتى <b>{limit}</b> مقابل <span class="dc3-nw"><b>{price}</b>.</span>', dcpT1: 'ملاءات ملطخة', dcpT2: 'مرآة مكسورة', dcpT3: 'أرضية مخدوشة',
     dc3ExCard: 'فقدان بطاقة الدخول', dc3ExLamp: 'مصباح مكسور', dc3ExTv: 'تلفاز مكسور', dc3Terms: 'ما الذي تشمله التغطية وما المستثنى؟',
     dc3Fee: 'دفعة لمرة واحدة', dc3Skip: 'المتابعة بدون تغطية', dc3SkipSub: 'ستتحملون تكلفة أي ضرر تتسببون فيه.',
     dc3Hero: 'تغطية للأضرار العرضية حتى <span class="dc3-nw"><b>{limit}</b> مقابل <b class="dc3-gold">{price}</b>.</span>', dc3GotIt: 'فهمت',
@@ -8642,7 +8675,33 @@ const DC3_LABELS = ['dc3ExCard', 'dc3ExLamp', 'dc3ExTv'];
 const DCP = new URLSearchParams(location.search).get('dcp') === '1';
 try { document.body.classList.toggle('dcp', DCP); } catch (_) {}
 const DCP_TILES = [['sheets', 'dcpT1'], ['mirror', 'dcpT2'], ['floor', 'dcpT3']];
+const DCP_SLIDES = ['card', 'sofa', 'tv', 'wine', 'mirror2', 'chair', 'floor2', 'plate'];
+const DCP_SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l7.5 2.7v6c0 4.6-3 8.300-7.5 9.700-4.500-1.400-7.500-5.100-7.500-9.700v-6z"/><path d="M8.600 12.200l2.400 2.400 4.400-4.900"/></svg>';
+function dcpSheet(limit) {
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const names = t('dcpSl').split('|');
+  $('#dcTermsH').textContent = t('dcpShT');
+  const body = $('#dcTermsBody');
+  body.innerHTML = '<div class="dcp-sum">' + DCP_SHIELD + '<div><b>' + esc(t('dcpShB', { limit })) + '</b><p>' + esc(t('dcpShP')) + '</p></div></div>'
+    + '<h4>' + esc(t('dcpShH')) + '</h4><div class="dcp-sub"><span>' + esc(t('dcpShN')) + '</span><b>' + esc(t('dcpSwipe')) + ' <span class="dcp-arr" aria-hidden="true">→</span></b></div>'
+    + '<div class="dcp-car">' + DCP_SLIDES.map((n, i) => '<figure class="dcp-s"><img src="img/cover/s-' + n + '.webp" alt="" width="480" height="360" loading="lazy" decoding="async"><figcaption>' + esc(names[i] || '') + '</figcaption></figure>').join('')
+    + '<div class="dcp-more">' + DCP_SHIELD + '<b>' + esc(t('dcpMoreB')) + '</b><p>' + esc(t('dcpMoreP')) + '</p><button type="button">' + esc(t('dcpMoreL')) + ' ↓</button></div></div>'
+    + '<div class="dcp-dots">' + DCP_SLIDES.map((_, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div>'
+    + '<h4 style="margin-bottom:12px">' + esc(t('dcpCovH')) + '</h4><ul class="dc3-ok">' + t('dcpCov').split('|').map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>'
+    + '<div class="dc3-hr"></div><h4 class="dcp-nch">' + esc(t('dcpNcH')) + '</h4><p class="dc3-nc">' + esc(t('dcpNc')) + '</p>'
+    + '<div class="dcp-ref"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 010 11H11"/></svg><p>' + esc(t('dcpRef')) + '</p></div>';
+  const car = body.querySelector('.dcp-car'), dots = [...body.querySelectorAll('.dcp-dots i')];
+  if (document.documentElement.dir === 'rtl') body.querySelector('.dcp-arr').textContent = '←';
+  // Dots follow how far the strip is scrolled (works the same left-to-right and right-to-left).
+  car.addEventListener('scroll', () => {
+    const max = car.scrollWidth - car.clientWidth; if (max <= 0) return;
+    const k = Math.round(Math.min(1, Math.abs(car.scrollLeft) / max) * (dots.length - 1));
+    dots.forEach((d, i) => d.classList.toggle('on', i === k));
+  }, { passive: true });
+  body.querySelector('.dcp-more button').addEventListener('click', () => body.querySelector('.dcp-nch').scrollIntoView({ behavior: 'smooth', block: 'center' }));
+}
 function dcpRender(price, limit, c) {
+  dcpSheet(limit);
   if (!(DC.view && c.choice === 'waiver')) $('#dcSub').innerHTML = t('dcpHero', { limit, price });
   let el = $('#dcpAlso');
   if (!el) {   // built once, so the photos are not loaded again on every redraw
@@ -9100,7 +9159,7 @@ async function dcGo() {
     enterEditMode();
   });
   $('#dcGo').addEventListener('click', () => void dcGo());
-  $('#dcTermsOpen').addEventListener('click', () => { $('#dcTerms').hidden = false; });
+  $('#dcTermsOpen').addEventListener('click', () => { $('#dcTerms').hidden = false; if (DCP) { const c = $('#dcTerms .dcp-car'); if (c) c.scrollLeft = 0; $('#dcTerms .dc-terms-card').scrollTop = 0; } });
   $('#dcTermsClose').addEventListener('click', () => { $('#dcTerms').hidden = true; });
   $('#dcTerms').addEventListener('click', e => { if (e.target === $('#dcTerms')) $('#dcTerms').hidden = true; });
 })();
