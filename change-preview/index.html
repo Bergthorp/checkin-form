@@ -9545,12 +9545,15 @@ if (MOVE) {
   $id('csClose').addEventListener('click', close);
 
   /* The form draws its pages after load; put the rows in once it has, and again when the instructions page appears. */
-  var tries = 0, iv = setInterval(function () {
+  function sync() {
     if (!cur.a && CHECKIN.checkinDate) { cur = { a: CHECKIN.checkinDate, b: CHECKIN.checkoutDate }; paid = total(cur.a, cur.b, 0); }
     if (cur.a && (!$id('csCard') || ($id('aiSect') && !document.querySelector('.cs-row')))) placeRows();
     var fv = $id('formView'), cc = $id('csCard'); if (fv && cc) cc.hidden = fv.hidden || !fv.offsetHeight;   // the card shows only with page 1
-    if (++tries > 2400) clearInterval(iv);
-  }, 500);
+    if (cc && !window.__csAt) window.__csAt = Math.round(performance.now());
+  }
+  sync();                                             // at once: the card is there with the first paint
+  document.addEventListener('DOMContentLoaded', sync); window.addEventListener('load', sync);
+  setInterval(sync, 250);                             // page changes (form → cover → instructions)
 })();
 </script>
 
