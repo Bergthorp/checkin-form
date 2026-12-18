@@ -1757,16 +1757,13 @@
   body.dc3 .dc-tbl .dc-th { max-width: none; white-space: nowrap !important; font-size: 13.5px !important; font-weight: 500; color: var(--dc3-soft); text-align: center; line-height: 1.2; }
   body.dc3 .dc-tbl .dc-th.yes { font-weight: 700 !important; color: var(--dc3-teal) !important; }
   body.dc3 .dc-tbl svg { flex: none; width: 22px; height: 22px; color: var(--dc3-teal); }
-  /* PREVIEW ?dcp=1 (2026-12-18): three photo tiles with the real cost in place of the cost table. */
-  body.dcp .dc-tbl { display: block; }
-  .dcp-h { padding: 13px 14px 11px; font-size: 15px; font-weight: 700; color: var(--dc3-ink); }
-  .dcp-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 0 10px 13px; }
+  /* PREVIEW ?dcp=1 (2026-12-18, owner's picture): "Also covered" + three photos under the cost table. */
+  .dcp-also { margin: 18px 0 4px; }
+  .dcp-also h3 { margin: 0 2px 11px; font-size: 21px; font-weight: 800; letter-spacing: -.4px; line-height: 1.2; color: var(--dc3-ink); }
+  .dcp-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .dcp-t { margin: 0; text-align: center; }
-  .dcp-t img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; background: #eef3f1; }
-  .dcp-t b { display: block; margin-top: 8px; font-size: clamp(11px, 3.4vw, 13px); font-weight: 600; line-height: 1.25; letter-spacing: -.2px; white-space: nowrap; color: var(--dc3-ink); }
-  .dcp-t span { display: block; margin-top: 2px; font-size: 13.5px; color: var(--dc3-soft); white-space: nowrap; }
-  .dcp-zero { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; background: var(--dc3-mint); border-top: 1px solid var(--dc3-line); font-size: 15px; font-weight: 600; color: var(--dc3-teal); }
-  .dcp-zero b { font-size: 19px; font-weight: 800; color: #0e5c3b; white-space: nowrap; }
+  .dcp-t img { display: block; width: 100%; height: auto; aspect-ratio: 10 / 9; object-fit: cover; border-radius: 12px; background: #eef3f1; }
+  .dcp-t b { display: block; margin-top: 8px; font-size: clamp(11px, 3.5vw, 13.5px); font-weight: 700; line-height: 1.25; letter-spacing: -.2px; white-space: nowrap; color: var(--dc3-ink); }
   .dc3-terms { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 0; padding: 16px 4px 17px; background: none; border: 0; border-bottom: 1px solid var(--dc3-line);
     cursor: pointer; font: 700 16.5px var(--font); color: var(--dc3-teal); text-align: start; -webkit-tap-highlight-color: transparent; }
   .dc3-terms[hidden] { display: none; }
@@ -2938,7 +2935,7 @@ const I18N = {
     dcExCard: 'Lost access card', dcEx1: 'Broken TV, window or mirror', dcEx2: 'Damaged table, lamp or chair', dcEx3: 'Stained towels or bed linen',
     dcWith: 'Covered up to {limit}',   // owner 2026-12-12: slim, nothing else on this line
     dc3Title: 'Protect your stay', dc3Sub: 'Up to <b>{limit}</b> in accidental damage cover.', dc3ExH: 'Example costs',
-    dcpH: 'What guests pay for most', dcpZero: 'With cover you pay', dcpT1: 'Stained sheets', dcpT2: 'Cracked mirror', dcpT3: 'Scratched floor',
+    dcpAlso: 'Also covered', dcpT1: 'Stained sheets', dcpT2: 'Cracked mirror', dcpT3: 'Scratched floor',
     dc3ExCard: 'Lost access card', dc3ExLamp: 'Damaged lamp', dc3ExTv: 'Broken TV', dc3Terms: 'What’s covered and excluded?',
     dc3Fee: 'One-time payment', dc3Skip: 'Continue without cover', dc3SkipSub: 'You’ll be responsible for any damage you cause.',
     dc3Hero: 'Accidental damage covered up to <span class="dc3-nw"><b>{limit}</b>&nbsp; for&nbsp; <b class="dc3-gold">{price}.</b></span>', dc3GotIt: 'Got it',
@@ -3234,7 +3231,7 @@ const I18N = {
     dcExCard: 'فقدان بطاقة الدخول', dcEx1: 'كسر تلفاز أو نافذة أو مرآة', dcEx2: 'تلف طاولة أو مصباح أو كرسي', dcEx3: 'بقع على المناشف أو أغطية السرير',
     dcWith: 'تغطية حتى {limit}',
     dc3Title: 'احموا إقامتكم', dc3Sub: 'تغطية للأضرار العرضية حتى <b>{limit}</b>.', dc3ExH: 'أمثلة على التكاليف',
-    dcpH: 'أكثر ما يدفعه الضيوف', dcpZero: 'مع التغطية تدفعون', dcpT1: 'ملاءات ملطخة', dcpT2: 'مرآة مكسورة', dcpT3: 'أرضية مخدوشة',
+    dcpAlso: 'تشمل التغطية أيضاً', dcpT1: 'ملاءات ملطخة', dcpT2: 'مرآة مكسورة', dcpT3: 'أرضية مخدوشة',
     dc3ExCard: 'فقدان بطاقة الدخول', dc3ExLamp: 'مصباح متضرر', dc3ExTv: 'تلفاز مكسور', dc3Terms: 'ما الذي تشمله التغطية وما المستثنى؟',
     dc3Fee: 'دفعة لمرة واحدة', dc3Skip: 'المتابعة بدون تغطية', dc3SkipSub: 'ستتحملون تكلفة أي ضرر تتسببون فيه.',
     dc3Hero: 'تغطية للأضرار العرضية حتى <span class="dc3-nw"><b>{limit}</b> مقابل <b class="dc3-gold">{price}</b>.</span>', dc3GotIt: 'فهمت',
@@ -8620,18 +8617,21 @@ const DC3_ICONS = [
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l3 8H5z"/><path d="M12 11v8M8 21h8"/></svg>',
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.8"/><path d="M9 20.5h6M12 16.5v4"/></svg>'];
 const DC3_LABELS = ['dc3ExCard', 'dc3ExLamp', 'dc3ExTv'];
-/* PREVIEW ?dcp=1 (2026-12-18): photo tiles with real costs in place of the cost table. Sample photos. */
+/* PREVIEW ?dcp=1 (2026-12-18): "Also covered" + three photos under the cost table. Sample photos. */
 const DCP = new URLSearchParams(location.search).get('dcp') === '1';
 try { document.body.classList.toggle('dcp', DCP); } catch (_) {}
-const DCP_TILES = [['sheets', 'dcpT1', 150], ['mirror', 'dcpT2', 300], ['floor', 'dcpT3', 165]];
+const DCP_TILES = [['sheets', 'dcpT1'], ['mirror', 'dcpT2'], ['floor', 'dcpT3']];
 function dcpRender() {
-  const ex = $('#dcEx');
-  ex.innerHTML = '<div class="dcp-h"></div><div class="dcp-row">'
-    + DCP_TILES.map(x => '<figure class="dcp-t"><img src="img/cover/' + x[0] + '.webp" alt="" width="420" height="420" decoding="async"><figcaption><b></b><span></span></figcaption></figure>').join('')
-    + '</div><div class="dcp-zero"><span></span><b></b></div>';
-  ex.querySelector('.dcp-h').textContent = t('dcpH');
-  ex.querySelectorAll('.dcp-t').forEach((f, i) => { f.querySelector('b').textContent = t(DCP_TILES[i][1]); f.querySelector('span').textContent = fmtMoney(DCP_TILES[i][2]); });
-  ex.querySelector('.dcp-zero span').textContent = t('dcpZero'); ex.querySelector('.dcp-zero b').textContent = fmtMoney(0);
+  let el = $('#dcpAlso');
+  if (!el) {   // built once, so the photos are not loaded again on every redraw
+    el = document.createElement('div'); el.className = 'dcp-also'; el.id = 'dcpAlso';
+    el.innerHTML = '<h3></h3><div class="dcp-row">'
+      + DCP_TILES.map(x => '<figure class="dcp-t"><img src="img/cover/' + x[0] + '.webp" alt="" width="480" height="432" decoding="async"><figcaption><b></b></figcaption></figure>').join('') + '</div>';
+    const box = $('#dcView .dc-box'); box.parentNode.insertBefore(el, box.nextSibling);
+  }
+  el.hidden = $('#dcView .dc-box').hidden;
+  el.querySelector('h3').textContent = t('dcpAlso');
+  el.querySelectorAll('.dcp-t b').forEach((b, i) => { b.textContent = t(DCP_TILES[i][1]); });
 }
 const DC2 = true;   // LIVE for all guests 2026-12-14 (owner: "Push it live right now"); was ?dc2=1 only
 /* body.on-done = the instructions page is on screen (hides the language switch there). */
