@@ -9441,7 +9441,7 @@ if (MOVE) {
     { id: 'luxe', name: '2 bedrooms · Luxe Oasis', building: 'Water’s Edge – Building 4', sleeps: 6, plus: 240, img: P + '84963-418182-Yi1eEXHJqDi-Cnv3KqCCxZ-z30--6m157edWgWa04--gc-698ad89bb48e9.webp', off: [20, 21, 27, 28, 29] },
     { id: 'three', name: '3 bedrooms + maid’s room', building: 'Water’s Edge – Building 1', sleeps: 8, plus: 520, img: P + '84963-355388-FyEFLtlHluRUsIK989kPzCXDekTW7BL5ClmFAzfWndU-6a1ae83199b92.webp', off: [24, 25, 26, 58, 59] }
   ];
-  APTS.forEach(function (x) { x.taken = {}; x.off.forEach(function (n) { x.taken[add(today, n)] = 1; }); });
+  APTS.forEach(function (x) { x.multi = true; x.place = 'Water’s Edge, Yas Island'; x.taken = {}; x.off.forEach(function (n) { x.taken[add(today, n)] = 1; }); });
   var nightly = function (s) { var d = D(s), md = (d.getMonth() + 1) * 100 + d.getDate(); if (md >= 1224 || md <= 102) return 990; return (d.getDay() === 5 || d.getDay() === 6) ? 740 : 590; };
   var price = function (apt, a, b) { var t = 0; for (var s = a; s < b; s = add(s, 1)) t += nightly(s) + apt.plus; return t; };
   var free = function (apt, a, b) { for (var s = a; s < b; s = add(s, 1)) if (apt.taken[s]) return false; return true; };
@@ -9456,6 +9456,9 @@ if (MOVE) {
   /* Free changes + free cancellation end at 1 PM the day before arrival (26 h before the 3 PM check-in). */
   function deadlineTxt() { return '1 PM, ' + fmt(add(cur.a, -1)); }
   function locked() { var d = D(add(cur.a, -1)); d.setHours(13, 0, 0, 0); return Date.now() > d.getTime(); }
+  /* Multi-unit listings: the building is NOT named until 26 h before check-in — we may still move the guest
+     to another unit (owner 2026-12-18). Single flats, and anyone inside 26 h, see the real building. */
+  function where(apt) { return apt.multi && !locked() ? apt.place : apt.building; }
   function stayLine(a, b) { return span(a, b) + ' · ' + nightsTxt(nightsBetween(a, b)) + ' · ' + cur.guests + ' guests'; }
 
   var I = {
@@ -9483,7 +9486,7 @@ if (MOVE) {
   /* ── On the page: the card (page 1) and the row (instructions page) ── */
   function cardHtml() {
     var meta = cur.cancelled ? 'Cancelled · ' + money(cur.refund) + ' refund on its way' : (cur.changed ? '✓ ' : '') + stayLine(cur.a, cur.b);
-    return ART + '<div class="cs-eyebrow">' + CALS + 'YOUR STAY</div><h3>' + cur.apt.building + '</h3>'
+    return ART + '<div class="cs-eyebrow">' + CALS + 'YOUR STAY</div><h3>' + where(cur.apt) + '</h3>'
       + '<div class="cs-meta' + (cur.changed && !cur.cancelled ? ' ok' : '') + '">' + meta + '</div>'
       + (cur.cancelled ? '<a class="cs-manage" href="https://www.desertkey.ae/?ref=checkin">Book a new stay</a>'
         : '<button type="button" class="cs-manage" data-cs-open>' + I.pen + 'Manage booking</button>');
@@ -9538,7 +9541,7 @@ if (MOVE) {
       : '<button type="button" class="mb-go" data-act="' + act + '">' + freeLabel + '</button>');
   }
   function aptCard(x, attr, priceLine) {
-    return '<button type="button" class="mb-apt" ' + attr + '><img src="' + x.img + '" alt=""><span class="tx"><span class="n">' + x.name + '</span><span class="s">' + x.building.replace('Water’s Edge – ', '') + ' · sleeps ' + x.sleeps + '</span>' + priceLine + '</span>' + I.ch + '</button>';
+    return '<button type="button" class="mb-apt" ' + attr + '><img src="' + x.img + '" alt=""><span class="tx"><span class="n">' + x.name + '</span><span class="s">' + 'Water’s Edge · sleeps ' + x.sleeps + '</span>' + priceLine + '</span>' + I.ch + '</button>';
   }
   function diffLine(diff) { return '<span class="p' + (diff < 0 ? ' less' : '') + '">' + (diff > 0 ? money(diff) + ' more' : diff < 0 ? money(-diff) + ' less' : 'Same price') + '</span>'; }
 
@@ -9546,7 +9549,7 @@ if (MOVE) {
     menu: function () {
       pend = null; var lk = locked();
       set('Manage booking',
-        '<div class="mb-stay"><b>' + cur.apt.building + '</b><span class="mb-sub">' + stayLine(cur.a, cur.b) + '</span></div><div style="height:12px"></div>',
+        '<div class="mb-stay"><b>' + where(cur.apt) + '</b><span class="mb-sub">' + stayLine(cur.a, cur.b) + '</span></div><div style="height:12px"></div>',
         opt('dates', I.cal, 'Change dates', 'Choose new arrival and departure dates.', lk)
         + opt('apts', I.home, 'Change apartment', 'See available apartments for your dates.', lk)
         + opt('extend', I.clock, 'Extend your stay', 'Keep your apartment for extra nights.')
@@ -9630,7 +9633,7 @@ if (MOVE) {
     cancel: function () {
       var fee = cardFee(cur.paid), refund = cur.paid - fee;
       var chips = ['Plans changed', 'Found another place', 'Booked by mistake', 'Price', 'Other'];
-      set('Cancel reservation', '<div class="mb-sub">' + cur.apt.building + ' · ' + span(cur.a, cur.b) + '</div><div style="height:6px"></div>',
+      set('Cancel reservation', '<div class="mb-sub">' + where(cur.apt) + ' · ' + span(cur.a, cur.b) + '</div><div style="height:6px"></div>',
         '<div class="mb-warn" style="margin:6px 0 10px">Plans changed? Moving your stay is free.</div>'
         + opt('dates', I.cal, 'Change dates', 'Your payment carries over.')
         + opt('apts', I.home, 'Change apartment', 'Pay or get back only the difference.')
@@ -9646,7 +9649,7 @@ if (MOVE) {
       var l = last, h = '<div class="mb-mid"><div class="mb-tick">✓</div>';
       if (l.kind === 'cancel') h += '<h3>Your reservation is cancelled</h3><p class="big">' + money(l.refund) + ' goes back to your card</p><p>It reaches your card in 5–10 days.</p>';
       else h += '<h3>' + (l.kind === 'extend' ? 'Your stay is extended' : l.kind === 'apt' ? 'Your apartment is changed' : 'Your stay is changed') + '</h3>'
-        + '<p class="big">' + cur.apt.building + '</p><p class="big">' + fmt(cur.a) + ' – ' + fmt(cur.b) + ' · ' + nightsTxt(nightsBetween(cur.a, cur.b)) + '</p>'
+        + '<p class="big">' + cur.apt.name + ' · ' + where(cur.apt) + '</p><p class="big">' + fmt(cur.a) + ' – ' + fmt(cur.b) + ' · ' + nightsTxt(nightsBetween(cur.a, cur.b)) + '</p>'
         + (l.due > 0 ? '<p>You paid ' + money(l.due) + '.</p>' : l.due < 0 ? '<p>' + money(-l.due) + ' goes back to your card in 5–10 days.</p>' : '');
       h += '<p>We sent the details to your WhatsApp.</p></div>';
       set(l.kind === 'cancel' ? 'Cancelled' : 'All done', '', h, '<button type="button" class="mb-go" data-act="close">Done</button>');
@@ -9658,7 +9661,6 @@ if (MOVE) {
     last = { kind: p.kind, due: tot - cur.paid };
     cur.a = p.a; cur.b = p.b; cur.apt = p.apt; cur.paid = tot; cur.changed = true; ext = { before: 0, after: 0 };
     CHECKIN.checkinDate = cur.a; CHECKIN.checkoutDate = cur.b; CHECKIN.nights = nightsBetween(cur.a, cur.b);
-    if (CHECKIN.access) CHECKIN.access.building = cur.apt.building;
     finish();
   }
   function cancel() { var fee = cardFee(cur.paid); cur.refund = cur.paid - fee; cur.cancelled = true; last = { kind: 'cancel', refund: cur.refund, reason: reason }; finish(); }
